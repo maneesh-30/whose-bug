@@ -4,10 +4,10 @@ let repos = [], repo = null, answerId = null, audio = null, byVoice = false, run
 const show = (id) => { for (const v of ['welcome', 'pick', 'ask']) $(v).hidden = v !== id; window.scrollTo(0, 0); };
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
-// A copy of this page without a server (npm run site) can only play the recorded examples.
+// A copy of this page without a server (npm run site) plays the recorded examples, and shows what is open on seven status pages.
 const ALONE = 'alone' in document.documentElement.dataset;
 async function start() {
-  if (ALONE) return openExample();
+  if (ALONE) { liveNow(); if (new URLSearchParams(location.search).has('example')) return openExample(); return show('welcome'); }
   const me = await (await fetch('/api/me')).json();
   if (!me.user) {
     if (new URLSearchParams(location.search).has('example')) return openExample(); show('welcome');
@@ -19,6 +19,18 @@ async function start() {
   if (r.status === 401) return location.reload();
   if (!r.ok) { $('repo-status').textContent = `${data.error} Reload the page to try again.`; return; }
   repos = data.repos; $('private-note').hidden = data.connected; draw();
+}
+/** Read straight from each company's own status page by the visitor's browser. It lists open incidents and gives no verdict. */
+const FEEDS = { Render: 'status.render.com', Deepgram: 'status.deepgram.com', Twilio: 'status.twilio.com', Cloudflare: 'www.cloudflarestatus.com', GitHub: 'www.githubstatus.com', Vercel: 'www.vercel-status.com', Claude: 'status.claude.com' };
+async function liveNow() {
+  $('live').hidden = false; $('live-when').textContent = 'Reading seven status pages…';
+  const rows = await Promise.all(Object.entries(FEEDS).map(async ([name, host]) => {
+    try { const r = await fetch(`https://${host}/api/v2/incidents/unresolved.json`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error('no reply'); return { name, host, open: (await r.json()).incidents.map((i) => String(i.name)) }; }
+    catch { return { name, host, open: null }; }
+  }));
+  rows.sort((a, b) => (b.open?.length ?? -1) - (a.open?.length ?? -1));
+  $('live-list').replaceChildren(...rows.map(({ name, host, open }) => { const li = el('li', null, open?.length ? 'open' : ''); li.append(link(name, `https://${host}`), el('span', !open ? 'Could not be read' : !open.length ? 'No open incidents' : open.length > 1 ? `${open[0]} (and ${open.length - 1} more)` : open[0])); return li; }));
+  $('live-when').textContent = `Read at ${new Date().toLocaleTimeString([], { timeStyle: 'short' })} from the companies' own status pages. An open incident doesn't mean your app is hit. Whose Bug? reads your code to work that out.`;
 }
 function ago(when) {
   const days = Math.floor((Date.now() - new Date(when)) / 86_400_000); if (!Number.isFinite(days)) return '';
