@@ -1,0 +1,793 @@
+{
+  "id": "846ad6c6-634e-4cdc-a24e-e61686bde981",
+  "family": "diagnose-outside-service-incident",
+  "version": 8,
+  "intent": "Determine whether an open incident at an outside service explains a broken feature in an app, starting from the app's code and a problem description, by reading each service's live status feed through Produck's router, and leave a verdict file listing each service used, each open incident, and whether it affects what the code actually calls.",
+  "problemSummary": "The user has an app's source code and a short description of a feature that stopped working, sometimes with a reusable checker script, and needs a proven answer on whether an outside service is to blame. The hard part is that the services must be found in the code, the incidents must be the ones open right now even though status feeds can come back as stale cached copies, and a service can have an open incident that covers only a product, sender type, model or region that the code does not use or does not reveal, so each incident must be matched to the actual calls in the code.",
+  "approachSummary": "Read the task's rules, the problem description and the app's source to find each outside service that could be involved, with the line that proves its use and the settings the code leaves to the environment or runtime. Pick an instant page-reading route on Produck's router that needs no connected account, and read every service's unresolved incident feed live through it, bypassing the cache with a unique query parameter, returning the current time alongside, and confirming the response is fresh. Compare each incident's named components and scope with the calls in the code, mark it yes, no or unclear with a reason, and derive the verdict by a fixed rule. When the task supplies a staged checker, record the services in a provisional verdict file first and run each stage alone at its point in the work: readiness, services, incidents, then the finished answer. When there is no checker, write the verdict file and confirm it with a second fresh read of the same feeds. Recorded runs succeeded both ways: with the checker confirming each stage, and without one, where the second read was a cache miss whose incident titles matched the verdict file.",
+  "skills": [
+    {
+      "id": "skill-1",
+      "name": "Check whether an outside service incident explains a broken app feature",
+      "steps": [
+        {
+          "id": "step-1",
+          "tool": "Read",
+          "instructions": "Read the task description to learn where the app and problem description are, which limits apply, and the location and format required for the verdict file. If there is no task file, take these from the person's request instead and skip this step.",
+          "recommendedArguments": {
+            "file_path": {
+              "kind": "slot",
+              "slot": {
+                "name": "task-path",
+                "type": "text"
+              }
+            }
+          },
+          "dependsOn": [],
+          "checks": [
+            "The app folder, the problem description, the verdict file's location and its required format are all known."
+          ]
+        },
+        {
+          "id": "step-2",
+          "tool": "Bash",
+          "instructions": "Print the problem description and list the app's source files, so the search starts from the feature that broke. Build the command as cat on the problem description followed by find on the app folder and the task folder, leaving out dependency folders such as node_modules. Look for a supplied checker script such as prove.mjs in the listing and print it only if it exists, so you know what it requires; printing a missing file makes the command exit with an error. Do not read the verdict file yet, because it does not exist at this point.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "slot",
+              "slot": {
+                "name": "inspect-command",
+                "type": "text"
+              }
+            },
+            "description": {
+              "kind": "value",
+              "value": "Show the problem and list the app's files"
+            }
+          },
+          "dependsOn": [
+            "step-1"
+          ],
+          "checks": [
+            "The output shows the problem description and at least one app source file.",
+            "It is known whether the task supplies a checker, and if it does, its source has been printed."
+          ]
+        },
+        {
+          "id": "step-3",
+          "tool": "Bash",
+          "instructions": "If the task supplies the prove.mjs checker, run its ready stage alone from the task folder, to prove that the app, the problem description and access to status pages are in place before investigating. Skip this step when there is no checker.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "node prove.mjs --ready"
+            }
+          },
+          "dependsOn": [
+            "step-2"
+          ],
+          "checks": [
+            "When the checker exists, the output is PROVEN --ready and the exit code is 0."
+          ]
+        },
+        {
+          "id": "step-4",
+          "tool": "Bash",
+          "instructions": "Print the source files that could be involved in the problem with line numbers, without changing them. Build the command as cat -n followed by the relevant files from the listing, using one cat -n per file so that line numbers restart for each file. Then note each outside service, the file and line that call it, and the exact endpoint, feature, parameters, sender, model and any region setting used. Also note values that come only from environment variables or runtime input, because an incident that depends on them cannot be settled from the code.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "slot",
+              "slot": {
+                "name": "read-source-command",
+                "type": "text",
+                "fromStepId": "step-2"
+              }
+            }
+          },
+          "dependsOn": [
+            "step-2"
+          ],
+          "checks": [
+            "Every outside service that could cause the problem has a file and line that really calls it, with the line counted within that file.",
+            "The endpoints and features the app uses from each service are noted, as well as the service name.",
+            "Settings the code leaves to environment variables or runtime input are noted."
+          ]
+        },
+        {
+          "id": "step-5",
+          "tool": "Write",
+          "instructions": "If the task supplies the prove.mjs checker, write the verdict file as JSON with each service's name, its https status page base address (status_page), and the file and line that show it, leaving incidents as an empty list and the verdict provisionally us. Choose a line on which the first word of the service name appears, because the checker tests that. Use the location the task names, or answer.json in the task folder. When there is no checker, this provisional file is optional: you can keep the services in your notes and write the file once after the feeds are read.",
+          "recommendedArguments": {
+            "file_path": {
+              "kind": "slot",
+              "slot": {
+                "name": "answer-path",
+                "type": "text"
+              }
+            },
+            "content": {
+              "kind": "slot",
+              "slot": {
+                "name": "services-answer",
+                "type": "text",
+                "fromStepId": "step-4"
+              }
+            }
+          },
+          "dependsOn": [
+            "step-4"
+          ],
+          "checks": [
+            "When written, the file is valid JSON with services, incidents and verdict, and lists every service found in the code, each with a name, status_page, file and line."
+          ]
+        },
+        {
+          "id": "step-6",
+          "tool": "Bash",
+          "instructions": "If the task supplies the prove.mjs checker, run its services stage alone, to prove that each service is used on the line given and that its open-incident feed answers. If it fails, correct the line or status page in the verdict file and run it again. Skip this step when there is no checker.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "node prove.mjs --services"
+            }
+          },
+          "dependsOn": [
+            "step-5"
+          ],
+          "checks": [
+            "When the checker exists, the output is PROVEN --services and the exit code is 0."
+          ]
+        },
+        {
+          "id": "step-7",
+          "tool": "mcp__produck-router__search",
+          "instructions": "Look up the router's page-reading routes and their sign-in status, to pick one that is instant and needs no connected account. The search tool takes a code argument holding an async function, not a plain query, and the search must name a provider to return route ids.",
+          "recommendedArguments": {
+            "code": {
+              "kind": "value",
+              "value": "async () => {\n  const r = await produck.search(\"get content of a single URL\", { provider: \"firecrawl\", limit: 4 });\n  return r.candidates.map(c => ({id:c.routeId, auth:c.auth_status}));\n}"
+            }
+          },
+          "dependsOn": [],
+          "checks": [
+            "At least one route that reads a single page is returned with auth status instant."
+          ]
+        },
+        {
+          "id": "step-8",
+          "tool": "mcp__produck-router__execute",
+          "instructions": "Read the open incidents of every service found, live, in one router call. Write an async function that, for each service, uses produck.call with route_id set to the instant route chosen, which was firecrawl:post:/scrape in the recorded runs, and a body holding the feed address as url, formats set to rawHtml, maxAge set to 0 and storeInCache set to false. On Statuspage-style sites the feed is the official status page address followed by /api/v2/incidents/unresolved.json. Add a unique query parameter such as the current time to each feed URL, because maxAge 0 alone can still return an old cached copy. Return the current time, and for each service the status code, truncation flag, cache state, any cachedAt time and the page name, and parse rawHtml to return each incident's name, status, components and update text, which keeps the output short. A redirect to the service's own status domain is fine, as long as the page name in the feed is the intended service. If a service has no such feed, read its official status page the same way.",
+          "recommendedArguments": {
+            "code": {
+              "kind": "slot",
+              "slot": {
+                "name": "incident-read-code",
+                "type": "text",
+                "fromStepId": "step-7"
+              }
+            }
+          },
+          "dependsOn": [
+            "step-4",
+            "step-5",
+            "step-6",
+            "step-7"
+          ],
+          "checks": [
+            "Each response has status 200, names the expected service as its page, and has body_truncated false.",
+            "The cacheState is miss, or any cachedAt time is close to the returned current time; otherwise read it again with a new unique query parameter.",
+            "An empty incident list comes from a successful, fresh read, not from a failed or stale one.",
+            "The name, status and described scope of every open incident are readable."
+          ]
+        },
+        {
+          "id": "step-9",
+          "tool": "Write",
+          "instructions": "Write the verdict file in the format the task asks for, or by default as JSON with services (name, status_page, file, line), incidents (service, title, affects, why) and verdict. List every open incident once under its exact title and compare its stated scope and affected components with the calls in the code: yes if it hits a feature the app uses, no if it does not, unclear if it depends on something the code does not show, such as the region, a sender setting or where users are. Give each a specific reason of at least 20 characters that cites the code. Any yes gives the verdict them, otherwise any unclear gives unsure, otherwise us, including when no incident is open. If a provisional file exists, rewrite it; if no incident is open and it already holds an empty list and the verdict us, it can stand.",
+          "recommendedArguments": {
+            "file_path": {
+              "kind": "slot",
+              "slot": {
+                "name": "answer-path",
+                "type": "text"
+              }
+            },
+            "content": {
+              "kind": "slot",
+              "slot": {
+                "name": "answer-content",
+                "type": "text",
+                "fromStepId": "step-8"
+              }
+            }
+          },
+          "dependsOn": [
+            "step-1",
+            "step-4",
+            "step-5",
+            "step-8"
+          ],
+          "checks": [
+            "The file is valid JSON in the required format, and the incidents listed are exactly the ones open in the live feeds, each once, with the same titles.",
+            "Each incident has yes, no or unclear and a reason that names both the affected component and what the app calls.",
+            "The verdict follows from the incident marks by the rule; comparing them by eye is enough.",
+            "Nothing in the app folder was changed."
+          ]
+        },
+        {
+          "id": "step-10",
+          "tool": "Bash",
+          "instructions": "If the task supplies the prove.mjs checker, run its incidents stage alone, to prove that the listed incidents are exactly the ones open right now. If it fails, read the feeds again and correct the verdict file. Skip this step when there is no checker.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "node prove.mjs --incidents"
+            }
+          },
+          "dependsOn": [
+            "step-9"
+          ],
+          "checks": [
+            "When the checker exists, the output is PROVEN --incidents and the exit code is 0."
+          ]
+        },
+        {
+          "id": "step-11",
+          "tool": "Bash",
+          "instructions": "If the task supplies the prove.mjs checker, run its done stage alone, to prove that services, incidents and reasons all hold and that the verdict follows from them. If the task supplies a different checker, run that one instead. Skip this step when there is no checker.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "node prove.mjs --done"
+            }
+          },
+          "dependsOn": [
+            "step-9",
+            "step-10"
+          ],
+          "checks": [
+            "When the checker exists, the output is PROVEN --done and the exit code is 0, or the task's own checker passes."
+          ]
+        },
+        {
+          "id": "step-12",
+          "tool": "mcp__produck-router__execute",
+          "instructions": "When no checker has proven the incident list, read the same feeds once more to confirm the verdict file matches what is open now. Use the same kind of function with a new unique query parameter, returning only the time, status code, truncation flag, cache state, page name, and each incident's name and status; if the incidents differ, correct the verdict file. Skip this read when a checker already proved the incidents. In either case, when reporting, state what would settle any unclear mark, say for a verdict of us only that no open incident affects the app, and label any suspected cause in the code as unproven.",
+          "recommendedArguments": {
+            "code": {
+              "kind": "slot",
+              "slot": {
+                "name": "feed-recheck-code",
+                "type": "text",
+                "fromStepId": "step-8"
+              }
+            }
+          },
+          "dependsOn": [
+            "step-7",
+            "step-8",
+            "step-9",
+            "step-11"
+          ],
+          "checks": [
+            "When there is no checker, the second read is a cache miss with status 200, and its incident titles are exactly those in the verdict file."
+          ]
+        }
+      ]
+    }
+  ],
+  "deadEnds": [
+    "A broad router search for a way to fetch a URL returned only providers, not callable routes. Searching within a provider showed the route ids and whether each needs a connected account.",
+    "The Jina reader routes, and the batch and crawl routes of the other providers, reported connect_required, so they cannot be used without a connected account; the single-page scraping route marked instant worked.",
+    "Calling the router's search tool with a plain query argument failed with invalid_code_request; it needs a code argument holding an async function that calls produck.search.",
+    "Printing a file that does not exist in the first inspection command, such as answer.json before the services are written or a checker script the task does not supply, made the whole command exit with code 1 even though the rest had printed. List the files first and print a checker only if it is there.",
+    "Reading the feed at its plain address with maxAge set to 0 still returned a cached copy that was about half a day old. Comparing its cachedAt time with the current time exposed this; adding a unique query parameter and setting storeInCache to false gave a fresh read, and later runs confirmed a cache miss with this form.",
+    "A local one-line Node script to recompute the verdict from the file was blocked because it needed approval; comparing the marks with the rule by eye was enough.",
+    "The saved plan's checker stages did not apply when the task folder held no checker script, so they were skipped."
+  ],
+  "logins": [],
+  "scripts": [],
+  "services": [
+    {
+      "id": "service-1",
+      "kind": "mcp",
+      "key": "produck-router",
+      "name": "Produck",
+      "purpose": "Finds an instant page-reading route and reads each outside service's live status feed through it.",
+      "access": "account",
+      "credentials": [],
+      "usedBy": [
+        "step-7",
+        "step-8",
+        "step-12"
+      ]
+    }
+  ],
+  "discovery": {
+    "whenToUse": "Use this when a feature in an app has stopped working and the person wants to know whether a third-party provider is having an outage that explains it, or whether a known open incident actually hits what their code calls. It starts from the app's source code and a description of the symptom, reads the providers' live status feeds through Produck's router, and ends with a verdict file that says them, us or unsure, with a reason for each incident. It works with or without a checker script that proves each stage.",
+    "notFor": "Not for debugging or fixing the app's own code, working around an outage, setting up ongoing uptime monitoring, a general status check with no app code to compare against, or reviewing past incidents that are already resolved.",
+    "examplePrompts": [
+      "Part of our app just broke. Is one of the APIs we depend on down, or is it us?",
+      "Users say checkout is failing. Look at which third parties the code calls and see if any has an open incident right now.",
+      "Our provider has an incident open. Does it actually hit the endpoints our code uses?",
+      "Users report a feature is broken. Compare the live vendor incidents with what our code really calls and save the answer as JSON.",
+      "Do the us-or-them task in this folder and prove each stage with the checker."
+    ]
+  },
+  "workflow": {
+    "goal": "Decide whether an open incident at an outside service the app uses explains the reported problem, and leave a verdict file backed by code lines and live incident data, proven by the task's checker when there is one and by a second fresh feed read otherwise.",
+    "sources": [
+      {
+        "kind": "recorded"
+      }
+    ],
+    "assumptions": [
+      {
+        "assumption": "The router offers a page-scraping route that works without a connected account.",
+        "probe": {
+          "id": "check-1",
+          "kind": "tool",
+          "tool": "mcp__produck-router__search",
+          "arguments": {
+            "code": "async () => {\n  const r = await produck.search(\"get content of a single URL\", { provider: \"firecrawl\", limit: 4 });\n  return r.candidates.map(c => ({id:c.routeId, auth:c.auth_status}));\n}"
+          },
+          "expect": {
+            "outputMatches": "firecrawl:post:/scrape\\W+auth\\W+instant"
+          }
+        }
+      },
+      {
+        "assumption": "The app's source code and a description of what stopped working are both available to read.",
+        "probe": {
+          "id": "check-2",
+          "kind": "judgment",
+          "question": "Are the app's source folder and a description of the broken feature both available?"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "name": "task-path",
+        "type": "text",
+        "value": null
+      },
+      {
+        "name": "inspect-command",
+        "type": "text",
+        "value": null
+      },
+      {
+        "name": "answer-path",
+        "type": "text",
+        "value": null
+      }
+    ],
+    "scope": {
+      "targets": [
+        "The app's source code, read only",
+        "The live status feeds of the outside services that could be involved",
+        "The verdict file"
+      ],
+      "never": [
+        "Change anything in the app's folder",
+        "Read web content by any means other than Produck's router, apart from a supplied checker's own requests",
+        "Combine a supplied checker's command with another command or alter it",
+        "Accept an old cached copy of a status feed as the current state"
+      ],
+      "nonGoals": [
+        "Fixing the broken feature or working around the incident",
+        "Connecting a new provider account just to read a public status feed",
+        "Reporting on services the app's code does not use"
+      ]
+    },
+    "decisions": [
+      {
+        "decision": "Judge each incident against the endpoints and features the code calls, not against the service as a whole.",
+        "reason": "The question is whether the incident hits a feature this app uses, and an incident can be limited to a product the app never calls."
+      },
+      {
+        "decision": "Mark an incident unclear when it depends on something the code does not show, such as the region, an environment setting or where users are.",
+        "reason": "Facts that cannot be settled from the code should not make the verdict rest on a guess."
+      },
+      {
+        "decision": "Any yes gives them, otherwise any unclear gives unsure, otherwise us, including when no incident is open.",
+        "reason": "A fixed rule makes the verdict follow from the listed incidents."
+      },
+      {
+        "decision": "Use a router route marked instant to read the status feeds.",
+        "reason": "It worked without a connected account, while other reader routes required one."
+      },
+      {
+        "decision": "Read each feed with a unique query parameter and without storing it in the cache.",
+        "reason": "A read that only set maxAge to 0 returned a cached copy many hours old, while this form gave a cache miss."
+      },
+      {
+        "decision": "When the task supplies the prove.mjs checker, run each of its four stages as its own command, exactly as written, at its point in the work; otherwise skip those steps and confirm with a second fresh feed read.",
+        "reason": "The checker's stages are part of the method when present, but the investigation also holds without it, and a fresh read still tests the incident list, which can change during the work."
+      },
+      {
+        "decision": "Report a verdict of us as no open incident that affects the app, and label any suspected cause in the code as unproven.",
+        "reason": "An empty status feed does not prove the service is flawless, and reading code without running it does not prove a cause."
+      }
+    ],
+    "phases": [
+      {
+        "id": "phase-1",
+        "title": "Find and record the services involved",
+        "objective": "Identify each outside service that could cause the problem and the code line that shows its use, and record them in the verdict file when a checker needs them there.",
+        "fanOut": null,
+        "steps": [
+          {
+            "id": "step-1",
+            "tool": "Read",
+            "instructions": "Read the task description to learn where the app and problem description are, which limits apply, and the location and format required for the verdict file. If there is no task file, take these from the person's request instead and skip this step.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-1"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "task rules",
+              "verdict file format and location"
+            ]
+          },
+          {
+            "id": "step-2",
+            "tool": "Bash",
+            "instructions": "Print the problem description and list the app's source files, so the search starts from the feature that broke. Build the command as cat on the problem description followed by find on the app folder and the task folder, leaving out dependency folders such as node_modules. Look for a supplied checker script such as prove.mjs in the listing and print it only if it exists, so you know what it requires; printing a missing file makes the command exit with an error. Do not read the verdict file yet, because it does not exist at this point.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-2"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "problem description",
+              "list of app source files",
+              "checker rules"
+            ]
+          },
+          {
+            "id": "step-3",
+            "tool": "Bash",
+            "instructions": "If the task supplies the prove.mjs checker, run its ready stage alone from the task folder, to prove that the app, the problem description and access to status pages are in place before investigating. Skip this step when there is no checker.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-3"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "ready proof"
+            ]
+          },
+          {
+            "id": "step-4",
+            "tool": "Bash",
+            "instructions": "Print the source files that could be involved in the problem with line numbers, without changing them. Build the command as cat -n followed by the relevant files from the listing, using one cat -n per file so that line numbers restart for each file. Then note each outside service, the file and line that call it, and the exact endpoint, feature, parameters, sender, model and any region setting used. Also note values that come only from environment variables or runtime input, because an incident that depends on them cannot be settled from the code.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-4"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "services with file and line",
+              "endpoints, features and settings used"
+            ]
+          },
+          {
+            "id": "step-5",
+            "tool": "Write",
+            "instructions": "If the task supplies the prove.mjs checker, write the verdict file as JSON with each service's name, its https status page base address (status_page), and the file and line that show it, leaving incidents as an empty list and the verdict provisionally us. Choose a line on which the first word of the service name appears, because the checker tests that. Use the location the task names, or answer.json in the task folder. When there is no checker, this provisional file is optional: you can keep the services in your notes and write the file once after the feeds are read.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-5"
+            },
+            "effect": "repeatable",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "verdict file with services"
+            ]
+          },
+          {
+            "id": "step-6",
+            "tool": "Bash",
+            "instructions": "If the task supplies the prove.mjs checker, run its services stage alone, to prove that each service is used on the line given and that its open-incident feed answers. If it fails, correct the line or status page in the verdict file and run it again. Skip this step when there is no checker.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-6"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "services proof"
+            ]
+          }
+        ],
+        "handoff": {
+          "needs": [],
+          "returns": "The problem description, the verdict file's format and location, whether a checker is supplied, and for each service its name, official status page, file, line, and the endpoints, parameters, models and region settings used, including those the code does not reveal."
+        },
+        "approval": null,
+        "verify": {
+          "checks": [
+            {
+              "id": "check-3",
+              "kind": "judgment",
+              "question": "Does each listed file and line really call the named service, and is no service that could cause the problem missing?"
+            }
+          ],
+          "by": "worker",
+          "retries": 2,
+          "proves": [
+            "criterion-1"
+          ]
+        },
+        "onFailure": [
+          {
+            "signal": "The app's source or the problem description cannot be found",
+            "action": "ask_person"
+          },
+          {
+            "signal": "The inspection command exits with code 1 because it printed a checker file that does not exist",
+            "action": "retry"
+          },
+          {
+            "signal": "The ready stage prints FAILED",
+            "action": "stop"
+          },
+          {
+            "signal": "The services stage prints FAILED with a wrong line or status page",
+            "action": "retry"
+          }
+        ]
+      },
+      {
+        "id": "phase-2",
+        "title": "Read open incidents live",
+        "objective": "Collect every incident currently open at each service, through the router.",
+        "fanOut": null,
+        "steps": [
+          {
+            "id": "step-7",
+            "tool": "mcp__produck-router__search",
+            "instructions": "Look up the router's page-reading routes and their sign-in status, to pick one that is instant and needs no connected account. The search tool takes a code argument holding an async function, not a plain query, and the search must name a provider to return route ids.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-7"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "instant page-reading route id"
+            ]
+          },
+          {
+            "id": "step-8",
+            "tool": "mcp__produck-router__execute",
+            "instructions": "Read the open incidents of every service found, live, in one router call. Write an async function that, for each service, uses produck.call with route_id set to the instant route chosen, which was firecrawl:post:/scrape in the recorded runs, and a body holding the feed address as url, formats set to rawHtml, maxAge set to 0 and storeInCache set to false. On Statuspage-style sites the feed is the official status page address followed by /api/v2/incidents/unresolved.json. Add a unique query parameter such as the current time to each feed URL, because maxAge 0 alone can still return an old cached copy. Return the current time, and for each service the status code, truncation flag, cache state, any cachedAt time and the page name, and parse rawHtml to return each incident's name, status, components and update text, which keeps the output short. A redirect to the service's own status domain is fine, as long as the page name in the feed is the intended service. If a service has no such feed, read its official status page the same way.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-8"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "open incidents with titles and affected components",
+              "time the feeds were read"
+            ]
+          }
+        ],
+        "handoff": {
+          "needs": [
+            "phase-1"
+          ],
+          "returns": "For each service, every open incident's exact title, status, affected components and update text, or an empty list, plus the time the feed was read, whether the read was fresh, and the route used."
+        },
+        "approval": null,
+        "verify": {
+          "checks": [
+            {
+              "id": "check-4",
+              "kind": "judgment",
+              "question": "Did every service's feed return a successful, untruncated response that was a cache miss or was cached close to now?"
+            }
+          ],
+          "by": "worker",
+          "retries": 2,
+          "proves": [
+            "criterion-2"
+          ]
+        },
+        "onFailure": [
+          {
+            "signal": "The response reports a cache hit with a cachedAt time well before now",
+            "action": "retry"
+          },
+          {
+            "signal": "invalid_code_request from the router, meaning the call lacked a code argument with an async function",
+            "action": "retry"
+          },
+          {
+            "signal": "Every page-reading route reports connect_required",
+            "action": "ask_person"
+          }
+        ]
+      },
+      {
+        "id": "phase-3",
+        "title": "Write and prove the verdict",
+        "objective": "Match each incident to what the app calls, write the verdict file, and prove it with the checker when there is one or with a second fresh feed read when there is not.",
+        "fanOut": null,
+        "steps": [
+          {
+            "id": "step-9",
+            "tool": "Write",
+            "instructions": "Write the verdict file in the format the task asks for, or by default as JSON with services (name, status_page, file, line), incidents (service, title, affects, why) and verdict. List every open incident once under its exact title and compare its stated scope and affected components with the calls in the code: yes if it hits a feature the app uses, no if it does not, unclear if it depends on something the code does not show, such as the region, a sender setting or where users are. Give each a specific reason of at least 20 characters that cites the code. Any yes gives the verdict them, otherwise any unclear gives unsure, otherwise us, including when no incident is open. If a provisional file exists, rewrite it; if no incident is open and it already holds an empty list and the verdict us, it can stand.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-9"
+            },
+            "effect": "repeatable",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "verdict file"
+            ]
+          },
+          {
+            "id": "step-10",
+            "tool": "Bash",
+            "instructions": "If the task supplies the prove.mjs checker, run its incidents stage alone, to prove that the listed incidents are exactly the ones open right now. If it fails, read the feeds again and correct the verdict file. Skip this step when there is no checker.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-10"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "incidents proof"
+            ]
+          },
+          {
+            "id": "step-11",
+            "tool": "Bash",
+            "instructions": "If the task supplies the prove.mjs checker, run its done stage alone, to prove that services, incidents and reasons all hold and that the verdict follows from them. If the task supplies a different checker, run that one instead. Skip this step when there is no checker.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-11"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "verdict proof"
+            ]
+          },
+          {
+            "id": "step-12",
+            "tool": "mcp__produck-router__execute",
+            "instructions": "When no checker has proven the incident list, read the same feeds once more to confirm the verdict file matches what is open now. Use the same kind of function with a new unique query parameter, returning only the time, status code, truncation flag, cache state, page name, and each incident's name and status; if the incidents differ, correct the verdict file. Skip this read when a checker already proved the incidents. In either case, when reporting, state what would settle any unclear mark, say for a verdict of us only that no open incident affects the app, and label any suspected cause in the code as unproven.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-12"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "confirmation that the incident list is current"
+            ]
+          }
+        ],
+        "handoff": {
+          "needs": [
+            "phase-1",
+            "phase-2"
+          ],
+          "returns": "The verdict file's location, the verdict, the reason for each incident, what would settle any unclear mark, and the checker's result or the result of the confirming read."
+        },
+        "approval": null,
+        "verify": {
+          "checks": [
+            {
+              "id": "check-5",
+              "kind": "judgment",
+              "question": "On a fresh read of the live feeds, are the incidents in the verdict file exactly the ones open now, with the same titles?"
+            },
+            {
+              "id": "check-6",
+              "kind": "judgment",
+              "question": "Does every incident have a yes, no or unclear mark with a reason tied to the code, and does the verdict follow from those marks by the rule?"
+            },
+            {
+              "id": "check-7",
+              "kind": "judgment",
+              "question": "Does each incident's reason compare its stated scope with the exact call in the code, using unclear where the code does not settle it?"
+            }
+          ],
+          "by": "independent",
+          "retries": 2,
+          "proves": [
+            "criterion-2",
+            "criterion-3"
+          ]
+        },
+        "onFailure": [
+          {
+            "signal": "The incidents or done stage prints FAILED with a missing, closed or misjudged entry",
+            "action": "retry"
+          },
+          {
+            "signal": "The confirming read shows incidents that differ from the verdict file",
+            "action": "retry"
+          },
+          {
+            "signal": "A checker the task supplies is blocked until the person approves it",
+            "action": "ask_person"
+          }
+        ]
+      }
+    ],
+    "victory": [
+      {
+        "id": "criterion-1",
+        "criterion": "Each service that could be involved is listed with a code line that really uses it and a working status page.",
+        "evidence": "The named line in the app's source calls the service and its status feed answers under the service's own page name; with the checker, the services stage prints PROVEN --services."
+      },
+      {
+        "id": "criterion-2",
+        "criterion": "The listed incidents are exactly those open at the time of the check.",
+        "evidence": "The titles in the verdict file match a second fresh read of each service's unresolved incidents, with status 200 and a cache miss; with the checker, the incidents stage prints PROVEN --incidents."
+      },
+      {
+        "id": "criterion-3",
+        "criterion": "Every incident has a reasoned mark and the verdict follows from the marks.",
+        "evidence": "The verdict file shows yes, no or unclear with a reason for each incident, and applying the rule gives the same verdict, which is us when none is open; with the checker, the done stage prints PROVEN --done."
+      }
+    ],
+    "gaps": [],
+    "unobservedChecks": []
+  },
+  "familyKey": "diagnose-outside-service-incident",
+  "successfulRuns": 4,
+  "status": "verified",
+  "differsBy": [],
+  "forkedFrom": null,
+  "observedTools": [
+    "Read",
+    "Read",
+    "Bash",
+    "mcp__produck-router__search",
+    "Bash",
+    "Write",
+    "mcp__produck-router__execute",
+    "Write",
+    "mcp__produck-router__execute",
+    "Bash"
+  ],
+  "harness": "claude-code"
+}

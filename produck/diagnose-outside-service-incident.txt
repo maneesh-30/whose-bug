@@ -1,0 +1,23 @@
+# 1 January 2027, version 8, run in the folder of a finished run
+$ produck check 846ad6c6-634e-4cdc-a24e-e61686bde981 --done
+ASK check-3 Does each listed file and line really call the named service, and is no service that could cause the problem missing?
+ASK check-4 Did every service's feed return a successful, untruncated response that was a cache miss or was cached close to now?
+ASK check-5 On a fresh read of the live feeds, are the incidents in the verdict file exactly the ones open now, with the same titles?
+ASK check-6 Does every incident have a yes, no or unclear mark with a reason tied to the code, and does the verdict follow from those marks by the rule?
+ASK check-7 Does each incident's reason compare its stated scope with the exact call in the code, using unclear where the code does not settle it?
+TOTAL: 0 passed, 0 failed, 5 for the agent (nothing here was checked by code)
+exit code 2
+
+# The same things, checked by our own code in the same folder
+$ node prove.mjs --ready
+PROVEN --ready
+exit code 0
+$ node prove.mjs --services
+PROVEN --services
+exit code 0
+$ node prove.mjs --incidents
+PROVEN --incidents
+exit code 0
+$ node prove.mjs --done
+PROVEN --done
+exit code 0
