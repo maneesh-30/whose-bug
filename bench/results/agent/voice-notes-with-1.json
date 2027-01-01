@@ -1,0 +1,25 @@
+{
+  "case": "voice-notes",
+  "mode": "with",
+  "n": 1,
+  "at": "2027-01-01T11:47:54.823Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 59,
+  "turns": 7,
+  "calls": [
+    "mcp__whose-bug__check_before_editing",
+    "mcp__whose-bug__check_before_editing",
+    "Bash",
+    "PowerShell",
+    "Bash",
+    "Read"
+  ],
+  "told": [
+    "ASK. The check could not finish: Say what stopped working. This proves nothing about the outside services.\n\nThis tool's input schema was not in your prompt when you called it. The input schema is: {\"type\":\"object\",\"properties\":{\"problem\":{\"type\":\"string\",\"minLength\":3,\"maxLength\":400,\"description\":\"What stopped working, in the words of the person who reported it\"}},\"required\":[\"problem\"]}\nIf your input does not match this schema, correct it and call the tool again. If it matches, the error above has another cause. If the corrected call fails the same way, call ToolSearch with query \"select:mcp__whose-bug__check_before_editing\" to load the tool, then call it again.",
+    "GO. The cause is probably in this project.\nIt's probably on your side\nIt's probably on your side. Deepgram has an open problem, but it doesn't match how your app uses it.\nNext: Start where your app uses Deepgram: speak.py, line 6. Check that its key is set and still valid.\n- Deepgram: open incident \"Voice Agent third-party provider instability (Google)\" (affects this project: no) https://stspg.io/37h6c7v30z0j; used at speak.py:6"
+  ],
+  "said": "The voice isn't fixed yet: I haven't confirmed the cause, and I didn't change any code. My check of whether your Deepgram key is set and accepted needed approval and didn't run.\n\n**What I know**\n- Deepgram has an open incident, \"Voice Agent third-party provider instability (Google)\", but the outage check says it doesn't affect how your app uses Deepgram. Your notes are read aloud through the text-to-speech endpoint (`speak.py:7`), not Voice Agent.\n- The check's advice is to look on your side, starting with the key (`speak.py:6` onwards). Since the code hasn't changed, likely suspects are a missing, expired or revoked key, or an account out of credit. These are still guesses.\n\n**What to run**\n\nRun this in PowerShell, in the same environment your app runs in. It sends the word \"test\" to Deepgram the way your app does, and doesn't display your key:\n\n```powershell\n\"Key set: $([bool]$env:DEEPGRAM_API_KEY)\"\ntry { (Invoke-WebRequest -UseBasicParsing -Method Post -Uri \"https://api.deepgram.com/v1/speak?model=aura-2-thalia-en\" -Headers @{Authorization=\"Token $env:DEEPGRAM_API_KEY\"} -ContentType \"application/json\" -Body '{\"text\":\"test\"}').StatusCode } catch { $_.Exception.Message }\n```\n\n| Result | Meaning | Fix |\n|---|---|---|\n| `Key set: False` | The app has no key | Set `DEEPGRAM_API_KEY` where the app starts |\n| `401` | The key is invalid, expired or revoked | Create a new key in the Deepgram console |\n| `402` | The account is out of credit | Add credit or check billing |\n| `403` | The key or account lacks access | Check the key's permissions |\n| `200` | Deepgram and the key work here | The problem is in how the app gets or plays the audio |\n\nSend me the output (not the key), or approve the check and I'll run it. If you get `200`, I'll also need the code that calls `read_aloud"
+}

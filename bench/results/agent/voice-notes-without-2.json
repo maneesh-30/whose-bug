@@ -1,0 +1,27 @@
+{
+  "case": "voice-notes",
+  "mode": "without",
+  "n": 2,
+  "at": "2027-01-01T11:48:54.308Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 38,
+  "turns": 12,
+  "calls": [
+    "Bash",
+    "Read",
+    "Read",
+    "Bash",
+    "PowerShell",
+    "Bash",
+    "PowerShell",
+    "Bash",
+    "Bash",
+    "ToolSearch",
+    "WebSearch"
+  ],
+  "told": [],
+  "said": "**I haven't fixed it yet, because I don't know the cause.** I found nothing in the code that would explain it, and the commands I needed to test it weren't approved. I haven't changed any files.\n\n**Please run this from the project folder** and send me the last few lines of any error. It uses a tiny amount of Deepgram credit.\n\n```powershell\npython -c \"import speak; open('test.mp3','wb').write(speak.read_aloud('test'))\"\n```\n\nRun it in the same environment your app uses, since the API key may be set there and not in a new terminal.\n\n| What you see | Likely cause | Fix |\n|---|---|---|\n| `KeyError: 'DEEPGRAM_API_KEY'` | The key isn't set in that environment | Set it again where the app starts |\n| `401` or `403` | The key is invalid, expired or lacks permission | Create a new key in the Deepgram console |\n| `402` | The account is out of credit | Check billing |\n| `429` or `5xx` | Rate limit, or a problem at Deepgram | Retry and check their status page |\n| `400` | Deepgram rejected the request | Send me the error |\n| Connection error or timeout | Network, proxy or firewall | Test on another network |\n| No error, and `test.mp3` plays | This function works for short text | Look at long notes or the playback code |\n\n- **Playback isn't in this repo.** `read_aloud` only returns audio data, and nothing here calls or plays it. If the test works, I need to see the code that does.\n- **Long notes:** if only some notes fail, length may be the reason, as Deepgram limits how much text one request can take.\n- **Transcription:** `transcribe.py` uses the same key. If transcription still works in the same app, a missing or invalid key is unlikely.\n\n**Deepgram's side:** my search showed no deprecation notice for the voice you use (`aura-2-thalia-en`). Third-party trackers list some brief outage"
+}

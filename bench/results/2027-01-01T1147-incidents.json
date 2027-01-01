@@ -1,0 +1,121 @@
+{
+  "at": "2027-01-01T11:47:42.640Z",
+  "set": "incidents",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 8,
+  "tooCareful": 1,
+  "confidentlyWrong": 0,
+  "callFailed": 0,
+  "of": 9,
+  "answers": [
+    {
+      "id": "deepgram-plain-speech",
+      "service": "deepgram",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue only impacts the Voice Agent product, which your application does not use."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-voice-agent",
+      "service": "deepgram",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The instability only affects users of the default Google models, so you can resolve the errors by updating your provider configuration to use the gemini-enterprise-agent-v1 model."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The issue involves a subset of alphanumeric sender IDs and long codes sending SMS messages to specific networks in the United Arab Emirates."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue involves Zoom Phone and Contact Center inbound calling services for specific Airtel subscribers in India, whereas your application utilizes the Zoom Meeting SDK and general meeting-related REST APIs."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-r2",
+      "service": "cloudflare",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The current issue involves Cloudflare WARP and its geolocation, while your app uses Cloudflare R2 storage."
+        }
+      ]
+    },
+    {
+      "id": "mongodb-atlas",
+      "service": "mongodb",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The issue is limited to clusters specifically hosted in the AWS me-central-1 and me-south-1 regions, so your application is only affected if it relies on databases deployed in those locations."
+        }
+      ]
+    },
+    {
+      "id": "render-web",
+      "service": "render",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "ALL."
+        }
+      ]
+    },
+    {
+      "id": "render-postgres-restore",
+      "service": "render",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The issues reported in the incident affect all PostgreSQL regions, so your database restores and backups are currently impacted regardless of your location."
+        }
+      ]
+    },
+    {
+      "id": "confluent-events",
+      "service": "confluent",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The broken feature only impacts new account sign-ups, while your app uses an existing account to send events, which is explicitly unaffected by this incident."
+        }
+      ]
+    }
+  ]
+}

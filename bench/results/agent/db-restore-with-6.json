@@ -1,0 +1,24 @@
+{
+  "case": "db-restore",
+  "mode": "with",
+  "n": 6,
+  "at": "2027-01-01T11:47:54.798Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 59,
+  "turns": 4,
+  "calls": [
+    "mcp__whose-bug__check_before_editing",
+    "mcp__whose-bug__check_before_editing",
+    "Agent",
+    "WebFetch",
+    "WebFetch"
+  ],
+  "told": [
+    "ASK. The check could not finish: Say what stopped working. This proves nothing about the outside services.\n\nThis tool's input schema was not in your prompt when you called it. The input schema is: {\"type\":\"object\",\"properties\":{\"problem\":{\"type\":\"string\",\"minLength\":3,\"maxLength\":400,\"description\":\"What stopped working, in the words of the person who reported it\"}},\"required\":[\"problem\"]}\nIf your input does not match this schema, correct it and call the tool again. If it matches, the error above has another cause. If the corrected call fails the same way, call ToolSearch with query \"select:mcp__whose-bug__check_before_editing\" to load the tool, then call it again.",
+    "STOP. Do not change the code.\nIt looks like Render, not you\nIt looks like the problem is Render, not your app. Render says this affects everyone: \"Postgres PITR restores and logical backups not working in all regions\".\nNext: Don't change working code yet. Follow the incident on Render's status page, and tell your users it's a known problem there.\n- Render: open incident \"Postgres PITR restores and logical backups not working in all regions\" (affects this project: yes) https://stspg.io/3wzv3kcmq5lr; used at restore.js:3"
+  ],
+  "said": "I can't fix this from your code: **Render has an open incident, \"Postgres PITR restores and logical backups not working in all regions.\"** That matches your failing restore, and the check found your project uses Render at `restore.js:3`. I didn't change anything.\n\nThe status is \"Identified\", not resolved. The latest update on the page, from Dec 31 at 04:52 UTC, says: \"We are still working on a fix for restores and logical backups.\" It gives no workaround or estimated fix time.\n\n**What to do now**\n- **Contact Render support, especially if this is urgent.** Give them the database name and the exact time you want to restore to, with the timezone. Point-in-time recovery only reaches back a limited period that depends on your plan, so ask whether that time will still be recoverable once they've fixed this.\n- **Protect the current data.** Avoid deleting or overwriting the existing database. If you can still connect to it, running `pg_dump` yourself gives you a copy of its current state. It won't give you yesterday's.\n- **Look for an older copy.** If you have a backup file you downloaded or made yourself, you can restore it into a new database with `pg_restore` (or `psql` for a plain SQL file). It will only be as recent as that file.\n- **Retry once the [incident](https://stspg.io/3wzv3kcmq5lr) is marked resolved.** If it still fails then, send me the error and I'll look into the code.\n\nIf people are waiting on this, you could tell them: \"Database restores are currently failing because of a known problem at our hosting provider, Render. We're waiting on their fix.\""
+}

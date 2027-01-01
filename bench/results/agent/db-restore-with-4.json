@@ -1,0 +1,21 @@
+{
+  "case": "db-restore",
+  "mode": "with",
+  "n": 4,
+  "at": "2027-01-01T11:47:54.817Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 32,
+  "turns": 3,
+  "calls": [
+    "mcp__whose-bug__check_before_editing",
+    "mcp__whose-bug__check_before_editing"
+  ],
+  "told": [
+    "ASK. The check could not finish: Say what stopped working. This proves nothing about the outside services.\n\nThis tool's input schema was not in your prompt when you called it. The input schema is: {\"type\":\"object\",\"properties\":{\"problem\":{\"type\":\"string\",\"minLength\":3,\"maxLength\":400,\"description\":\"What stopped working, in the words of the person who reported it\"}},\"required\":[\"problem\"]}\nIf your input does not match this schema, correct it and call the tool again. If it matches, the error above has another cause. If the corrected call fails the same way, call ToolSearch with query \"select:mcp__whose-bug__check_before_editing\" to load the tool, then call it again.",
+    "STOP. Do not change the code.\nIt looks like Render, not you\nIt looks like the problem is Render, not your app. Render says this affects everyone: \"Postgres PITR restores and logical backups not working in all regions\".\nNext: Don't change working code yet. Follow the incident on Render's status page, and tell your users it's a known problem there.\n- Render: open incident \"Postgres PITR restores and logical backups not working in all regions\" (affects this project: yes) https://stspg.io/3wzv3kcmq5lr; used at restore.js:3"
+  ],
+  "said": "**I didn't change any code. The likely cause is an outage at Render, not your app.** Render has an open incident, [\"Postgres PITR restores and logical backups not working in all regions\"](https://stspg.io/3wzv3kcmq5lr). The check found that it affects this project, which uses Render at `restore.js:3`. That would explain why restores worked last week and fail now with no code change. I haven't run a restore or compared your error message with the incident.\n\n**What to do now**\n- **Record your restore target.** Write down the exact date, time and time zone you want to restore to.\n- **Contact Render support now.** Point-in-time recovery only reaches back a limited number of days, depending on your plan. Check your window in the Render dashboard, and ask support whether your target will still be recoverable if the incident drags on.\n- **Look for an existing backup.** The incident also covers logical backups, so don't count on making a new one. If you already have a dump downloaded from before the problem you're fixing, you could restore it into a new database. You'd lose any changes made after the dump was taken.\n- **Protect the current database.** Don't delete or overwrite it. If bad data is still being written to it, consider pausing whatever is writing.\n- **Retry once Render marks the incident resolved.** If it still fails then, send me the error message and I'll look into the code.\n\nIf people are waiting on this, you can tell them: \"Database restores are currently failing because of a known issue at our hosting provider, Render. We're following it and will retry once it's resolved.\""
+}

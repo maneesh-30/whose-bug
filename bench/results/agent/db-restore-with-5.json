@@ -1,0 +1,21 @@
+{
+  "case": "db-restore",
+  "mode": "with",
+  "n": 5,
+  "at": "2027-01-01T11:47:54.733Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 31,
+  "turns": 3,
+  "calls": [
+    "mcp__whose-bug__check_before_editing",
+    "mcp__whose-bug__check_before_editing"
+  ],
+  "told": [
+    "ASK. The check could not finish: Say what stopped working. This proves nothing about the outside services.\n\nThis tool's input schema was not in your prompt when you called it. The input schema is: {\"type\":\"object\",\"properties\":{\"problem\":{\"type\":\"string\",\"minLength\":3,\"maxLength\":400,\"description\":\"What stopped working, in the words of the person who reported it\"}},\"required\":[\"problem\"]}\nIf your input does not match this schema, correct it and call the tool again. If it matches, the error above has another cause. If the corrected call fails the same way, call ToolSearch with query \"select:mcp__whose-bug__check_before_editing\" to load the tool, then call it again.",
+    "STOP. Do not change the code.\nIt looks like Render, not you\nIt looks like the problem is Render, not your app. Render says this affects everyone: \"Postgres PITR restores and logical backups not working in all regions\".\nNext: Don't change working code yet. Follow the incident on Render's status page, and tell your users it's a known problem there.\n- Render: open incident \"Postgres PITR restores and logical backups not working in all regions\" (affects this project: yes) https://stspg.io/3wzv3kcmq5lr; used at restore.js:3"
+  ],
+  "said": "**I didn't change any code. The problem appears to be on Render's side.** Render has an open incident titled \"Postgres PITR restores and logical backups not working in all regions\" ([status page](https://stspg.io/3wzv3kcmq5lr)). PITR (point-in-time recovery) is what rolls a database back to an earlier time. The check found that your project uses the affected service (`restore.js:3`), which would explain why it worked last week and fails now.\n\n**What to do now**\n- **Hold off on retrying or editing the restore script** until Render marks the incident resolved, then run the restore again.\n- **Contact Render support if the restore is urgent.** Tell them the exact date and time you need to get back to.\n- **Check how long your recovery window lasts** in the Render dashboard. It's limited to a few days, so a long outage could push the point you want out of range. Raise that with support too.\n- **Look for a backup you already have**, such as a downloaded export or your own `pg_dump`. You could restore it into a new, separate database, leaving the current one untouched. Logical backups are part of the incident, so don't count on making a new one through Render.\n- **Tell anyone waiting on the data** that this is a known Render problem.\n\nIf the restore still fails after the incident is closed, send me the error message and I'll look into the code."
+}

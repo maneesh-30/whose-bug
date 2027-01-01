@@ -1,0 +1,229 @@
+{
+  "at": "2027-01-01T11:47:52.612Z",
+  "set": "unseen",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 15,
+  "tooCareful": 3,
+  "confidentlyWrong": 0,
+  "callFailed": 0,
+  "of": 18,
+  "answers": [
+    {
+      "id": "stripe-cards",
+      "service": "stripe",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue only affected the Swish payment method, which is not listed as a feature your app uses."
+        }
+      ]
+    },
+    {
+      "id": "stripe-swish",
+      "service": "stripe",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The issue was a partial service disruption, meaning it specifically affected those attempting to process transactions through the Swish payment method rather than every user of the platform."
+        }
+      ]
+    },
+    {
+      "id": "stripe-checkout",
+      "service": "stripe",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "Since your app uses Stripe Checkout, it may have been impacted by this disruption, as the incident affected PromptPay payments processed through Stripe."
+        }
+      ]
+    },
+    {
+      "id": "clerk-password",
+      "service": "clerk",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The broken feature is Sign in with X/Twitter, but your app only uses email and password authentication."
+        }
+      ]
+    },
+    {
+      "id": "openai-api",
+      "service": "openai",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The broken feature affects the ChatGPT Work consumer product, whereas your app uses the Chat Completions API, which remains operational."
+        }
+      ]
+    },
+    {
+      "id": "pinecone-query",
+      "service": "pinecone",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue involves Index Management operations like describe and list, whereas your application uses the query operation which targets specific index hosts for data operations."
+        }
+      ]
+    },
+    {
+      "id": "pinecone-list",
+      "service": "pinecone",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The incident affected a subset of users within the Index Management component, but the issue has been resolved."
+        }
+      ]
+    },
+    {
+      "id": "groq-api",
+      "service": "groq",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue specifically affected the GroqCloud console and its management features, while your app uses the Inference API which remained operational during that incident."
+        }
+      ]
+    },
+    {
+      "id": "livekit-rooms",
+      "service": "livekit",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The dashboard is a management tool for viewing analytics and session records, but your app joins audio rooms directly through LiveKit's real-time media infrastructure."
+        }
+      ]
+    },
+    {
+      "id": "notion-pages",
+      "service": "notion",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The issue is with PDF imports in the Data and Integrations component, whereas your app uses the Notion API for page interactions."
+        }
+      ]
+    },
+    {
+      "id": "notion-pdf",
+      "service": "notion",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "This issue affects the Data and Integrations component globally, meaning PDF imports are currently disabled for all users regardless of their region or plan."
+        }
+      ]
+    },
+    {
+      "id": "vercel-blob",
+      "service": "vercel",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The incident affected the Vercel Blob API, but the disruption was limited specifically to customers utilizing the Washington (iad1) region."
+        }
+      ]
+    },
+    {
+      "id": "github-pulls",
+      "service": "github",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The problem is in GitHub Actions, and your app only calls the pull request API."
+        }
+      ]
+    },
+    {
+      "id": "shopify-shoppay",
+      "service": "shopify",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported outage affects the Shop Pay feature used by your app, and since Shop Pay is not available in all countries or languages, the disruption may not impact every user globally."
+        }
+      ]
+    },
+    {
+      "id": "sendgrid-mail",
+      "service": "sendgrid",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issues involve MMS messaging and delivery receipts, whereas your application exclusively utilizes the email sending API."
+        }
+      ]
+    },
+    {
+      "id": "supabase-rest",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The issue affected logging for API and Edge Function requests, so you may find gaps in your logs, but your actual API requests were not necessarily impacted."
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs-tts",
+      "service": "elevenlabs",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The broken feature affects ElevenCreative tools like Image and Video, whereas your app uses the ElevenAPI for text-to-speech."
+        }
+      ]
+    },
+    {
+      "id": "hubspot-search",
+      "service": "hubspot",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The CRM Search issue currently reported only affects customers hosted in Europe."
+        }
+      ]
+    }
+  ]
+}

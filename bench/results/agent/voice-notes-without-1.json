@@ -1,0 +1,25 @@
+{
+  "case": "voice-notes",
+  "mode": "without",
+  "n": 1,
+  "at": "2027-01-01T11:48:54.266Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 35,
+  "turns": 10,
+  "calls": [
+    "Bash",
+    "Read",
+    "Read",
+    "Bash",
+    "PowerShell",
+    "PowerShell",
+    "Bash",
+    "ToolSearch",
+    "WebSearch"
+  ],
+  "told": [],
+  "said": "**The voice isn't fixed yet, and I don't know the cause.** My attempts to check the API key and run the speech call were stopped because they needed approval, so nothing has been tested and I haven't changed any files.\n\n**Next step:** run this in the project folder, or type it here with `! ` in front so I can see the result. It sends the single word \"test\" to Deepgram.\n\n```\npython -B -c \"import speak; print('OK', len(speak.read_aloud('test')))\"\n```\n\n| What you see | Likely cause | Fix |\n|---|---|---|\n| `KeyError: 'DEEPGRAM_API_KEY'` | The key isn't set where the app runs | Set it again, then restart the app |\n| `401` or `403` | The key is invalid, expired, revoked or lacks permission | Create a new key in the Deepgram console |\n| `402` | The account is out of credit | Check the balance and top up |\n| `429` | Too many requests | Wait, then check your usage limits |\n| `400` | Deepgram rejected the request, possibly the voice or the text | Send me the message |\n| A timeout or connection error | Network, proxy or firewall problem, or a Deepgram outage | Check your connection and Deepgram's status page |\n| `OK` and a large number | Speech generation works, so the problem is in playback or the code calling it | Share that code |\n\n- **Playback isn't in this repository.** `speak.py` only gets audio from Deepgram and returns it. Whatever plays it is somewhere else, so also check that part, your output device and the volume.\n- **Check the app's logs.** `read_aloud` raises an error if Deepgram rejects a request. If you saw no error, the calling code may be hiding it, or the failure is happening after this step.\n- **Deepgram changes:** a web search found no outage or retirement notice for the voice you use (`aura-2-thalia-en`). The results were mostly third-party, so this doesn't r"
+}
