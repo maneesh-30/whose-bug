@@ -33,9 +33,19 @@ Everything below is saved in this repository, including the misses.
 | Edited the code | 0 of 3 | 3 of 3 |
 | Time | 22 to 29 s | 40 to 46 s |
 
-To be fair to the runs without it: the edits only made the error message more detailed, and each run said the cause was still unknown. In one of the three runs with it, our check had rated the incident "unclear", and the agent worked out the likely cause from the incident we showed it. That was our mistake: the notice said "all regions", and a plain rule now catches that. This is one outage and one app. Files: `bench/results/agent/`, where the tool still has its first name, `us-or-them`. Repeat it with `node bench/agent.mjs db-restore with 1`.
+To be fair to the runs without it: the edits only made the error message more detailed, and each run said the cause was still unknown. In one of the three runs with it, our check had rated the incident "unclear", and the agent worked out the likely cause from the incident we showed it. That was our mistake: the notice said "all regions", and a plain rule now catches that. This is one outage and one app.
 
-**Does it read incidents correctly?** Nine cases built on real incidents, each asked twice: **16 of 18 right, 2 too careful, 0 confidently wrong.** The two misses are the same case: it said "can't tell" when the right answer was "yes, this affects you". We chose the wording of the question using these same cases, and two earlier wordings did worse, so expect a somewhat lower score on new incidents. Files: `bench/incidents.json`, `bench/results/`.
+We then improved the tool and ran it three more times. All three were told STOP, found the outage and changed nothing (31 to 59 s), so it is **6 of 6** in total. We also tried the opposite case, an app whose voice stopped while Deepgram had an open incident that did **not** match. Two runs each way: nobody edited anything. The runs with the tool found the incident and ruled it out, the runs without it never noticed it, and the tool made them slower (48 to 59 s against 35 to 38 s). Files: `bench/results/agent/`. In the first runs the tool still has its first name, `us-or-them`. Repeat it with `node bench/agent.mjs db-restore with 1`.
+
+**Does it read incidents correctly?** We tested it on real incidents it had never seen: 18 cases from 14 status pages, asked once each.
+
+| | Right | Too careful | Confidently wrong |
+| --- | --- | --- | --- |
+| **New incidents** (18 cases) | **15** | 3 | **0** |
+| Incidents we tuned the wording on, first version (9 cases, asked twice) | 16 | 2 | 0 |
+| The same 9 cases, current version, asked once | 8 | 1 | 0 |
+
+"Too careful" means it said "can't tell" when there was an answer. We wrote the cases and the right answers ourselves, and committed them before the first run: compare the commit that adds `bench/unseen.json` with the time in the result file. Nothing was tuned afterwards. Repeat it with `node --env-file=.env bench/incidents.mjs 1 unseen`. Files: `bench/`.
 
 ## How Produck is used
 
@@ -102,7 +112,7 @@ cp .env.example .env      # add your Produck key
 npm start                 # http://localhost:4321
 ```
 
-The first time, press **Sign in with GitHub**. The page helps you create a GitHub app that can only read, and saves its keys in `.env` on your computer. `render.yaml` is there if you want to host it.
+The first time, press **Sign in with GitHub**. The page helps you create a GitHub app that can only read, and saves its keys in `.env` on your computer. `render.yaml` is there if you want to host it. `npm run site` makes a copy of the recorded examples in `docs/` that needs no server.
 
 Other commands: `npm test`, and `npm run check -- owner/repo "what broke"`. A folder on your computer works in place of `owner/repo`.
 
