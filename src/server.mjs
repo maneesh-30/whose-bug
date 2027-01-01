@@ -147,14 +147,22 @@ export function spoken(text) {
 async function speak(req, res, s) {
   const { id, part } = await body(req), text = s.answers.get(String(id ?? ''))?.[Number(part ?? 0)];
   if (!text) return json(res, 404, { error: 'That answer is no longer here.' });
+  // Each part is made once, then kept with the sign-in, so playing an answer again costs nothing.
+  const key = `${id}:${Number(part ?? 0)}`, play = (sound) => { res.writeHead(200, { ...HEADERS, 'Content-Type': 'audio/ogg', 'Cache-Control': 'no-store' }); res.end(sound); };
+  s.sounds ??= new Map(); if (s.sounds.has(key)) return play(await s.sounds.get(key));
+  const sound = voice(text, part); s.sounds.set(key, sound); if (s.sounds.size > 40) s.sounds.delete(s.sounds.keys().next().value);
+  try { play(await sound); } catch (e) { s.sounds.delete(key); json(res, e.status === 402 ? 503 : e.status ?? 503, { error: 'The voice service did not answer.' }); }
+}
+
+async function voice(text, part) {
   const { routes } = await find(produck, 'speak');
-  if (!routes.includes('deepgram:post:/v1/speak')) return json(res, 503, { error: 'No voice service is available.' });
+  if (!routes.includes('deepgram:post:/v1/speak')) throw new Error('No voice service is available.');
   const spec = { route_id: 'deepgram:post:/v1/speak', query: { model: 'aura-2-thalia-en', encoding: 'opus', container: 'ogg', bit_rate: 12000 }, body: { text } };
   const t0 = Date.now();
   const out = await produck.run('execute', `async () => { const r = await produck.call(${JSON.stringify(spec)}); return r?.error === 'out_of_credits' ? r : { audio: r.body?.audio ?? null }; }`);
   log('voice', `part ${part ?? 0} ${out?.audio ? 'ok' : 'failed'} ${Date.now() - t0} ms`);
-  if (!out?.audio) return json(res, 503, { error: 'The voice service did not answer.' });
-  res.writeHead(200, { ...HEADERS, 'Content-Type': 'audio/ogg', 'Cache-Control': 'no-store' }); res.end(Buffer.from(out.audio, 'base64'));
+  if (!out?.audio) throw new Error('The voice service did not answer.');
+  return Buffer.from(out.audio, 'base64');
 }
 
 export { sessions };
