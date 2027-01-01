@@ -15,7 +15,10 @@ if (!bench.incidents) {
 // Newer cases hold a line of code, and the scanner has to work out the facts itself.
 const factsOf = (c) => c.facts ?? findServices([{ path: c.path ?? 'app.js', text: c.code }]).find((s) => s.id === c.service)?.facts ?? [];
 if (process.argv[4] === 'facts') { for (const c of bench.cases) console.log(c.id.padEnd(22), c.expect.padEnd(8), JSON.stringify(factsOf(c)), '|', bench.incidents[c.incident ?? c.id].title); process.exit(); }
-const produck = new Produck(), jobs = bench.cases.flatMap((c) => Array.from({ length: rounds }, () => c)), got = {}; let next = 0;
+// "finish <result file>" asks again only where Produck gave no answer at all. Answers that did arrive, good or bad, are kept.
+const before = process.argv[4] === 'finish' ? JSON.parse(fs.readFileSync(process.argv[5], 'utf8')) : null, got = {};
+for (const a of before?.answers ?? []) got[a.id] = a.got.filter((g) => g.affects !== 'failed');
+const produck = new Produck(), jobs = bench.cases.flatMap((c) => Array.from({ length: rounds - (got[c.id]?.length ?? 0) }, () => c)), total = bench.cases.length * rounds; let next = 0;
 await Promise.all(Array.from({ length: 3 }, async () => { // three at a time, so the router is not flooded
   while (next < jobs.length) {
     const c = jobs[next++], svc = { ...SERVICES.find((s) => s.id === c.service), facts: factsOf(c) };
@@ -29,8 +32,8 @@ for (const c of bench.cases) {
   const miss = got[c.id].find((g) => g.affects !== c.expect);
   console.log(`${c.id.padEnd(24)} expect ${c.expect.padEnd(8)} got ${got[c.id].map((g) => g.affects).join(', ')}${miss ? `\n      ${miss.why}` : ''}`);
 }
-console.log(`\nRight ${right}, too careful ${careful}, confidently wrong ${wrong}, call failed ${failed} (of ${jobs.length}).`);
+console.log(`\nRight ${right}, too careful ${careful}, confidently wrong ${wrong}, call failed ${failed} (of ${total}).`);
 // Keep the answers, good and bad, so anyone can check the count.
 const at = new Date().toISOString();
 fs.mkdirSync(new URL('./results/', import.meta.url), { recursive: true });
-fs.writeFileSync(new URL(`./results/${at.slice(0, 16).replace(':', '')}-${name}.json`, import.meta.url), `${JSON.stringify({ at, set: name, reader: 'exa:post:/answer', rounds, right, tooCareful: careful, confidentlyWrong: wrong, callFailed: failed, of: jobs.length, answers: bench.cases.map((c) => ({ id: c.id, service: c.service, expect: c.expect, got: got[c.id] })) }, null, 2)}\n`);
+fs.writeFileSync(new URL(`./results/${at.slice(0, 16).replace(':', '')}-${name}.json`, import.meta.url), `${JSON.stringify({ at, set: name, reader: 'exa:post:/answer', rounds, right, tooCareful: careful, confidentlyWrong: wrong, callFailed: failed, of: total, ...(before && { finishes: before.at }), answers: bench.cases.map((c) => ({ id: c.id, service: c.service, expect: c.expect, got: got[c.id] })) }, null, 2)}\n`);

@@ -1,0 +1,336 @@
+{
+  "at": "2027-01-01T12:07:47.039Z",
+  "set": "fresh",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 21,
+  "tooCareful": 2,
+  "confidentlyWrong": 3,
+  "callFailed": 1,
+  "of": 27,
+  "answers": [
+    {
+      "id": "supabase-db",
+      "service": "supabase",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The incident has been fully resolved since November 12, 2026, so your app is currently operational."
+        }
+      ]
+    },
+    {
+      "id": "supabase-storage",
+      "service": "supabase",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The reported service interruption affected all Supabase project APIs, including Storage, which your app utilizes."
+        }
+      ]
+    },
+    {
+      "id": "stripe-api",
+      "service": "stripe",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "no reply (empty)"
+        }
+      ]
+    },
+    {
+      "id": "airtable-api",
+      "service": "airtable",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "You are using the Airtable public API, which is currently experiencing an elevated rate of errors."
+        }
+      ]
+    },
+    {
+      "id": "resend-send",
+      "service": "resend",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The Resend email sending feature experienced a brief outage on December 15, 2026, which may have caused your app's sent emails to fail."
+        }
+      ]
+    },
+    {
+      "id": "openai-realtime",
+      "service": "openai",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Your app uses the Realtime voice API, which experienced partial outages for call creation during the incident."
+        }
+      ]
+    },
+    {
+      "id": "clerk-auth",
+      "service": "clerk",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The broken authentication service is the same feature used for signing people in, and the incident is now resolved."
+        }
+      ]
+    },
+    {
+      "id": "mux-playback",
+      "service": "mux",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Mux currently reports no active incidents as of January 1, 2027."
+        }
+      ]
+    },
+    {
+      "id": "stripe-refunds",
+      "service": "stripe",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": false,
+          "why": "The outage affected PayByBank payments, which is a payment method option included in the broader payment processing services your app uses."
+        }
+      ]
+    },
+    {
+      "id": "pinecone-search",
+      "service": "pinecone",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The console is having issues, but your app only uses the API to search vectors, which remains fully operational."
+        }
+      ]
+    },
+    {
+      "id": "supabase-invoices",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The issue was specific to invoice payment status tracking and has already been resolved by Supabase."
+        }
+      ]
+    },
+    {
+      "id": "supabase-projects",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your app uses Supabase Storage, and the reported issues with project creation and management tools are already resolved."
+        }
+      ]
+    },
+    {
+      "id": "airtable-forms",
+      "service": "airtable",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported attachment upload issue was resolved in February 2026, and your API usage remains unaffected."
+        }
+      ]
+    },
+    {
+      "id": "airtable-facebook",
+      "service": "airtable",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your app uses the Airtable Orders API, while the broken feature is the separate Facebook automation integration."
+        }
+      ]
+    },
+    {
+      "id": "cloudinary-upload",
+      "service": "cloudinary",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported service interruption was resolved on December 22, 2026, and your app only uses the image and file upload functionality, which was explicitly noted as unaffected during the incident."
+        }
+      ]
+    },
+    {
+      "id": "claude-replies",
+      "service": "anthropic",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The broken feature is specific to the Claude iOS app, whereas your app uses the separate Messages API for chat replies."
+        }
+      ]
+    },
+    {
+      "id": "plaid-balance",
+      "service": "plaid",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your app uses the Balance API endpoint, which is distinct from the Plaid Dashboard product where the card payment error occurred."
+        }
+      ]
+    },
+    {
+      "id": "notion-rows",
+      "service": "notion",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The problem is in the search feature, while your app only reads Notion databases."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings-2",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The outage affected Contact Center chat, while your app uses the Zoom Meetings API."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms-voice",
+      "service": "twilio",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue involves voice call quality, whereas your application only utilizes text messaging services."
+        }
+      ]
+    },
+    {
+      "id": "discord-post",
+      "service": "discord",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The outage was specific to Android payment processing, while your application uses the Discord API for text messaging."
+        }
+      ]
+    },
+    {
+      "id": "mailgun-outlook",
+      "service": "mailgun",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The broken feature is a component of the email delivery service your app uses."
+        }
+      ]
+    },
+    {
+      "id": "twilio-cspire",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The reported service disruption has been resolved and is no longer impacting your ability to send SMS messages."
+        }
+      ]
+    },
+    {
+      "id": "clerk-sms",
+      "service": "clerk",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported SMS delivery issue is already resolved and was limited to AT&T customers."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-us",
+      "service": "deepgram",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported errors specifically affected Aura-2 TTS, which is the text-to-speech service your application uses."
+        }
+      ]
+    },
+    {
+      "id": "stripe-mexico",
+      "service": "stripe",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported service disruptions were limited to specific card payment methods in Mexico, and your app's use of subscription services is distinct from these payment features."
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs-us",
+      "service": "elevenlabs",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported service disruption occurred on December 22, 2026, and was resolved that same day."
+        }
+      ]
+    }
+  ]
+}

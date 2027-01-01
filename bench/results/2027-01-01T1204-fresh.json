@@ -1,0 +1,322 @@
+{
+  "at": "2027-01-01T12:04:36.785Z",
+  "set": "fresh",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 10,
+  "tooCareful": 2,
+  "confidentlyWrong": 0,
+  "callFailed": 15,
+  "of": 27,
+  "answers": [
+    {
+      "id": "supabase-db",
+      "service": "supabase",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported database connection issues are resolved and affected only a subset of projects, so your application is likely unaffected now."
+        }
+      ]
+    },
+    {
+      "id": "supabase-storage",
+      "service": "supabase",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The incident involving Supabase Storage has been fully resolved since November 12, 2026."
+        }
+      ]
+    },
+    {
+      "id": "stripe-api",
+      "service": "stripe",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Your app uses Payment Intents which are processed through the Stripe API, and the reported issue affects the API itself."
+        }
+      ]
+    },
+    {
+      "id": "airtable-api",
+      "service": "airtable",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The reported service disruption affects the same public API endpoints your app utilizes for connectivity."
+        }
+      ]
+    },
+    {
+      "id": "resend-send",
+      "service": "resend",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The Resend API issue affected the email sending feature used by your app, and Resend has resolved the incident."
+        }
+      ]
+    },
+    {
+      "id": "openai-realtime",
+      "service": "openai",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Your app uses the Realtime voice API, which experienced errors on December 19, 2026, but the service is now fully operational."
+        }
+      ]
+    },
+    {
+      "id": "clerk-auth",
+      "service": "clerk",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The authentication service you use experienced elevated error rates, but the issue was resolved on November 3, 2026."
+        }
+      ]
+    },
+    {
+      "id": "mux-playback",
+      "service": "mux",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported service disruptions occurred in November 2026 and are currently resolved, so your app is not affected by this incident."
+        }
+      ]
+    },
+    {
+      "id": "stripe-refunds",
+      "service": "stripe",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The outage affected PayByBank payments, while your app only utilizes Stripe's refund functionality."
+        }
+      ]
+    },
+    {
+      "id": "pinecone-search",
+      "service": "pinecone",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue involves the web console, while your application uses the API to search vector indexes."
+        }
+      ]
+    },
+    {
+      "id": "supabase-invoices",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The issue involves billing and payment status, but your application only uses the database."
+        }
+      ]
+    },
+    {
+      "id": "supabase-projects",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The incident described is already resolved and did not affect existing projects or Supabase Storage."
+        }
+      ]
+    },
+    {
+      "id": "airtable-forms",
+      "service": "airtable",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "airtable-facebook",
+      "service": "airtable",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "cloudinary-upload",
+      "service": "cloudinary",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "claude-replies",
+      "service": "anthropic",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "plaid-balance",
+      "service": "plaid",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "notion-rows",
+      "service": "notion",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings-2",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms-voice",
+      "service": "twilio",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "discord-post",
+      "service": "discord",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "mailgun-outlook",
+      "service": "mailgun",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "twilio-cspire",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "clerk-sms",
+      "service": "clerk",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "deepgram-us",
+      "service": "deepgram",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "stripe-mexico",
+      "service": "stripe",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs-us",
+      "service": "elevenlabs",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "Produck answered 504"
+        }
+      ]
+    }
+  ]
+}

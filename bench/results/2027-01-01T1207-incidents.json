@@ -1,0 +1,119 @@
+{
+  "at": "2027-01-01T12:07:22.246Z",
+  "set": "incidents",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 6,
+  "tooCareful": 0,
+  "confidentlyWrong": 1,
+  "callFailed": 2,
+  "of": 9,
+  "answers": [
+    {
+      "id": "deepgram-plain-speech",
+      "service": "deepgram",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The issue affects specific Voice Agent models, whereas your app uses text-to-speech and nova-3 speech-to-text."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-voice-agent",
+      "service": "deepgram",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Your app uses the default Google model in the voice agent, which is currently failing due to an ongoing downstream provider issue."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "Your app uses Twilio to send text messages, which are currently failing for specific sender IDs in the United Arab Emirates."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported service issue has been resolved, and your application uses Zoom meetings rather than phone or contact center services."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-r2",
+      "service": "cloudflare",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your app uses R2 storage, which is unrelated to the geolocation fault currently affecting WARP egress IPs."
+        }
+      ]
+    },
+    {
+      "id": "mongodb-atlas",
+      "service": "mongodb",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The problem is restricted to specific AWS regions, and your app only connects to the generic mongodb.net endpoint."
+        }
+      ]
+    },
+    {
+      "id": "render-web",
+      "service": "render",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "no reply (empty)"
+        }
+      ]
+    },
+    {
+      "id": "render-postgres-restore",
+      "service": "render",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "no reply (empty)"
+        }
+      ]
+    },
+    {
+      "id": "confluent-events",
+      "service": "confluent",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported outage only affects new account registrations, while your app uses an existing account and cluster."
+        }
+      ]
+    }
+  ]
+}

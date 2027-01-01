@@ -1,0 +1,130 @@
+{
+  "at": "2027-01-01T12:09:13.270Z",
+  "set": "incidents",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 8,
+  "tooCareful": 1,
+  "confidentlyWrong": 0,
+  "callFailed": 0,
+  "of": 9,
+  "answers": [
+    {
+      "id": "deepgram-plain-speech",
+      "service": "deepgram",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "default Deepgram managed Google models in Voice Agent",
+          "why": "Your app uses text-to-speech and speech-to-text, not the Voice Agent product, so it is unaffected by these failures."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-voice-agent",
+      "service": "deepgram",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "Models using default settings",
+          "why": "The problem is limited to Models using default settings, and your code doesn't show whether that includes you."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "United Arab Emirates",
+          "why": "The outage affects SMS delivery in the UAE, and since your app uses the Twilio Messages API for SMS, it may be impacted if your traffic targets that region."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "India, Airtel subscribers",
+          "why": "The incident is resolved and affected specific telephony services in India, while your app uses the Zoom Meeting API and SDK."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-r2",
+      "service": "cloudflare",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The reported issue involves WARP egress IPs, while your application only uses R2 object storage."
+        }
+      ]
+    },
+    {
+      "id": "mongodb-atlas",
+      "service": "mongodb",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": false,
+          "limit": "AWS me-central-1 and AWS me-south-1",
+          "why": "The broken feature is a subset of the MongoDB Cloud services that your app uses, but your specific region is not stated."
+        }
+      ]
+    },
+    {
+      "id": "render-web",
+      "service": "render",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The issue affects database backup and recovery tools, which are separate from the web services your app utilizes."
+        }
+      ]
+    },
+    {
+      "id": "render-postgres-restore",
+      "service": "render",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "Your app uses the database recovery API, which is currently affected by a platform-wide outage impacting PITR restores and logical backups."
+        }
+      ]
+    },
+    {
+      "id": "confluent-events",
+      "service": "confluent",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The broken feature is account registration, while your app uses an existing account to send events."
+        }
+      ]
+    }
+  ]
+}

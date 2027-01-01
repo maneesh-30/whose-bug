@@ -1,0 +1,360 @@
+{
+  "at": "2027-01-01T12:08:55.653Z",
+  "set": "fresh",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 24,
+  "tooCareful": 1,
+  "confidentlyWrong": 0,
+  "callFailed": 2,
+  "of": 27,
+  "answers": [
+    {
+      "id": "supabase-db",
+      "service": "supabase",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "",
+          "why": "The reported database connection issues are fully resolved as of November 12, 2026, and all Supabase systems are currently operational."
+        }
+      ]
+    },
+    {
+      "id": "supabase-storage",
+      "service": "supabase",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "Although you use Supabase Storage, the reported issue affected all API routes globally, meaning your service was impacted by the broader disruption."
+        }
+      ]
+    },
+    {
+      "id": "stripe-api",
+      "service": "stripe",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "The Stripe API is currently experiencing elevated error rates and response times that directly affect your use of Payment Intents."
+        }
+      ]
+    },
+    {
+      "id": "airtable-api",
+      "service": "airtable",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "The reported service disruption affects the Airtable public API used by your application."
+        }
+      ]
+    },
+    {
+      "id": "resend-send",
+      "service": "resend",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "A recent service outage caused intermittent 500 errors when sending emails, so you should retry any failed requests."
+        }
+      ]
+    },
+    {
+      "id": "openai-realtime",
+      "service": "openai",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "The incident affecting these services was resolved on December 20, 2026, and all systems are currently operating normally."
+        }
+      ]
+    },
+    {
+      "id": "clerk-auth",
+      "service": "clerk",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "Your app uses Clerk to sign users in, and Clerk previously experienced resolved issues with authentication requests."
+        }
+      ]
+    },
+    {
+      "id": "mux-playback",
+      "service": "mux",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "limit": "",
+          "why": "Mux is experiencing elevated video playback errors which directly impacts the stream playback functionality your app relies on."
+        }
+      ]
+    },
+    {
+      "id": "stripe-refunds",
+      "service": "stripe",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "no reply (empty)"
+        }
+      ]
+    },
+    {
+      "id": "pinecone-search",
+      "service": "pinecone",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The console is separate from the vector search API your app uses, and your app's functionality remains operational."
+        }
+      ]
+    },
+    {
+      "id": "supabase-invoices",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The billing issue is resolved and your app only uses the database for data storage."
+        }
+      ]
+    },
+    {
+      "id": "supabase-projects",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The reported issues were specific to project management and DNS updates, while your app only uses Supabase Storage."
+        }
+      ]
+    },
+    {
+      "id": "airtable-forms",
+      "service": "airtable",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The reported incident regarding attachment uploads was officially resolved on February 13, 2026, and your API usage for orders is a separate service."
+        }
+      ]
+    },
+    {
+      "id": "airtable-facebook",
+      "service": "airtable",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "failed",
+          "why": "no reply (empty)"
+        }
+      ]
+    },
+    {
+      "id": "cloudinary-upload",
+      "service": "cloudinary",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The reported issue with the Facial Attributes Detection add-on is already resolved, and your app only uses the image upload functionality, which remained unaffected during the incident."
+        }
+      ]
+    },
+    {
+      "id": "claude-replies",
+      "service": "anthropic",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The problem is limited to user authentication on the Claude iOS app, whereas your app uses the Claude Messages API."
+        }
+      ]
+    },
+    {
+      "id": "plaid-balance",
+      "service": "plaid",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The issue involved dashboard card payment processing, which is separate from the accounts balance API your app uses."
+        }
+      ]
+    },
+    {
+      "id": "notion-rows",
+      "service": "notion",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The broken feature is Search, but your app only reads Notion databases."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings-2",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "",
+          "why": "The broken feature is specific to the Zoom Contact Center, whereas your app only utilizes the general meetings API."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms-voice",
+      "service": "twilio",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "Colombia",
+          "why": "Your app only uses SMS, and the reported issue is limited to voice call audio quality."
+        }
+      ]
+    },
+    {
+      "id": "discord-post",
+      "service": "discord",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "limit": "Android app",
+          "why": "The outage affected payment processing for the Android app, while your application only utilizes text messaging APIs."
+        }
+      ]
+    },
+    {
+      "id": "mailgun-outlook",
+      "service": "mailgun",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "Microsoft mailbox providers",
+          "why": "The problem is limited to Microsoft mailbox providers, and your code doesn't show whether that includes you."
+        }
+      ]
+    },
+    {
+      "id": "twilio-cspire",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "C-Spire network subscribers in the United States",
+          "why": "The problem is limited to C-Spire network subscribers in the United States, and your code doesn't show whether that includes you."
+        }
+      ]
+    },
+    {
+      "id": "clerk-sms",
+      "service": "clerk",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "AT&T numbers",
+          "why": "A past issue with SMS delivery to AT&T has been resolved and current service is fully operational."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-us",
+      "service": "deepgram",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "Deepgram US API",
+          "why": "The reported Aura-2 TTS errors are resolved, and no active incidents currently affect your text-to-speech service."
+        }
+      ]
+    },
+    {
+      "id": "stripe-mexico",
+      "service": "stripe",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": false,
+          "limit": "Mexico",
+          "why": "The outage affected card payments, which are a component of the subscription services your app utilizes."
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs-us",
+      "service": "elevenlabs",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "limit": "US region",
+          "why": "The reported latency issue is resolved and specifically affected US-region text-to-speech requests."
+        }
+      ]
+    }
+  ]
+}
