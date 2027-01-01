@@ -1,0 +1,147 @@
+{
+  "at": "2027-01-01T09:48:03.247Z",
+  "reader": "exa:post:/answer",
+  "rounds": 2,
+  "right": 16,
+  "tooCareful": 2,
+  "confidentlyWrong": 0,
+  "callFailed": 0,
+  "of": 18,
+  "answers": [
+    {
+      "id": "deepgram-plain-speech",
+      "service": "deepgram",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "why": "The reported issue specifically affects the Voice Agent API, whereas your application uses the Speak and Speech-to-Text APIs, which are not included in this incident."
+        },
+        {
+          "affects": "no",
+          "why": "The issue affects the Voice Agent product, specifically requests to default Google models, but your app uses Deepgram's independent Speech-to-Text and Text-to-Speech endpoints which are not mentioned as broken."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-voice-agent",
+      "service": "deepgram",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "why": "The current outage affects only the default managed Google models, so you can resolve the errors by updating your configuration to use the gemini-enterprise-agent-v1 version."
+        },
+        {
+          "affects": "unclear",
+          "why": "The instability specifically impacts default Google models, but you can bypass the failure by explicitly configuring your Voice Agent to use the gemini-enterprise-agent-v1 provider version."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "why": "The issue affects a subset of Alphanumeric Sender IDs and Long Codes specifically targeting networks in the United Arab Emirates, so your service may be impacted if you send messages to that region."
+        },
+        {
+          "affects": "unclear",
+          "why": "The issue is limited to SMS traffic sent to specific networks in the United Arab Emirates using a subset of Alphanumeric Sender IDs and Long Codes."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "why": "The reported issue specifically involves Zoom Phone and Zoom Contact Center services, which are distinct from the Meeting SDK and API endpoints used by your application."
+        },
+        {
+          "affects": "no",
+          "why": "The reported service degradation affects Zoom Phone and Zoom Contact Center, which are separate products from the Zoom Meeting services used by your app."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-r2",
+      "service": "cloudflare",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "why": "The issue affects Cloudflare WARP, while your application uses Cloudflare R2 object storage."
+        },
+        {
+          "affects": "no",
+          "why": "The problem is in the WARP product, and your app only uses the R2 storage service."
+        }
+      ]
+    },
+    {
+      "id": "mongodb-atlas",
+      "service": "mongodb",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "why": "The current issues are restricted to clusters deployed specifically within the AWS me-central-1 and me-south-1 regions."
+        },
+        {
+          "affects": "unclear",
+          "why": "This issue only affects clusters specifically deployed within the AWS me-central-1 and me-south-1 regions."
+        }
+      ]
+    },
+    {
+      "id": "render-web",
+      "service": "render",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "why": "The problem concerns PostgreSQL database backup and recovery features, while your app list only specifies a web service address."
+        },
+        {
+          "affects": "no",
+          "why": "The broken features are PostgreSQL backup and recovery tools, which are not listed as services your app consumes."
+        }
+      ]
+    },
+    {
+      "id": "render-postgres-restore",
+      "service": "render",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "why": "The Postgres recovery functionality your app relies on is currently impacted for all users in all regions."
+        },
+        {
+          "affects": "yes",
+          "why": "The service disruption is impacting point-in-time recovery and logical backups across all regions for all users of the PostgreSQL service."
+        }
+      ]
+    },
+    {
+      "id": "confluent-events",
+      "service": "confluent",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "why": "NONE."
+        },
+        {
+          "affects": "no",
+          "why": "NONE."
+        }
+      ]
+    }
+  ]
+}
