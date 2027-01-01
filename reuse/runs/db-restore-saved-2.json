@@ -1,0 +1,36 @@
+{
+  "case": "db-restore",
+  "mode": "saved",
+  "n": 2,
+  "at": "2027-01-01T10:15:50.285Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "verdict": "them",
+  "finished": true,
+  "seconds": 89,
+  "turns": 18,
+  "toolCalls": 17,
+  "produckCalls": 2,
+  "loadedWorkflow": true,
+  "costUsd": 0.5145529,
+  "session": "50447bbf-1c5f-4d24-9e56-9adc47b3adde",
+  "answer": {
+    "services": [
+      {
+        "name": "Render",
+        "status_page": "https://status.render.com",
+        "file": "app/restore.js",
+        "line": 3
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Render",
+        "title": "Postgres PITR restores and logical backups not working in all regions",
+        "affects": "yes",
+        "why": "The incident breaks Postgres point-in-time restores in all regions (Oregon, Frankfurt, Ohio, Singapore, Virginia). app/restore.js line 3 calls POST /v1/postgres/{id}/recovery with restoreTime, which is a point-in-time restore, so the region does not matter."
+      }
+    ],
+    "verdict": "them"
+  }
+}

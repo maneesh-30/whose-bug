@@ -1,0 +1,36 @@
+{
+  "case": "db-restore",
+  "mode": "saved",
+  "n": 1,
+  "at": "2027-01-01T10:15:50.262Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "verdict": "them",
+  "finished": true,
+  "seconds": 89,
+  "turns": 16,
+  "toolCalls": 15,
+  "produckCalls": 2,
+  "loadedWorkflow": true,
+  "costUsd": 0.5134774,
+  "session": "b1d38f28-a81a-42ce-8513-5ab121c5d51a",
+  "answer": {
+    "services": [
+      {
+        "name": "Render",
+        "status_page": "https://status.render.com",
+        "file": "app/restore.js",
+        "line": 3
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Render",
+        "title": "Postgres PITR restores and logical backups not working in all regions",
+        "affects": "yes",
+        "why": "app/restore.js line 3 posts to the Render Postgres /recovery endpoint, which is a point-in-time restore. The incident says PITR restores are not working in all regions, so the unknown database region does not matter."
+      }
+    ],
+    "verdict": "them"
+  }
+}
