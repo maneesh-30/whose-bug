@@ -17,7 +17,9 @@ const TOOLS = [
 const ORDER = { them: 'STOP. Do not change the code.', us: 'GO. The cause is probably in this project.', unsure: 'ASK. There is not enough proof. Tell the person what is unclear before changing code.', info: 'ASK. No outside service matched.', swap: 'FOUND. Show this to the person and let them decide. Do not switch services on your own.' };
 
 export function report(r) {
-  const out = [ORDER[r.verdict] ?? '', r.title, r.say, `Next: ${r.next}`];
+  // No problem was named, so this is a look at every service. It can warn, but it can't clear the code.
+  const general = (r.checked ?? []).some((s) => s.affects === 'yes') ? 'STOP. A service this project uses has a problem that affects it. Call again with the problem to see if that is the cause.' : 'ASK. Call again with "problem" set to what stopped working. Until then this is only a general look.';
+  const out = [r.verdict === 'health' ? general : ORDER[r.verdict] ?? '', r.title, r.say, `Next: ${r.next}`];
   for (const s of r.checked ?? []) out.push(`- ${s.name}: ${s.incident ? `open incident "${s.incident.title}" (affects this project: ${s.affects}) ${s.incident.link ?? s.url}` : s.state === 'ok' ? `no open problems ${s.url}` : `status unclear ${s.url}`}${s.proof?.[0] ? `; used at ${s.proof[0].file}:${s.proof[0].line}` : ''}`);
   const swap = r.swap; if (swap) { if (r.verdict !== 'swap') out.push(`Replacement: ${swap.say}`); for (const c of swap.change) out.push(`- would change ${c.file}:${c.line} (${c.what})`); }
   return out.filter(Boolean).join('\n');
@@ -26,8 +28,8 @@ export function report(r) {
 async function call(name, args) {
   const question = name === 'find_replacement' ? `What can I use instead of ${String(args?.service ?? '').slice(0, 60)}?` : String(args?.problem ?? '').slice(0, 400);
   if (!TOOLS.some((t) => t.name === name)) throw new Error('Unknown tool');
-  if (question.trim().length < 3) throw new Error('Say what stopped working.');
-  return report(await check({ produck, repo: path.basename(DIR), files: readFolder(DIR), question }));
+  const auto = question.trim().length < 3; // agents often make an empty first call, so give them something useful
+  return report(await check({ produck, repo: path.basename(DIR), files: readFolder(DIR), question: auto ? '' : question, auto }));
 }
 
 async function answer(m) {

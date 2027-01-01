@@ -189,3 +189,8 @@ test('a missing Produck key is named as the reason', async () => {
   const r = await check({ produck: none, repo: 'a/b', known: { count: 1, services: [{ ...svc('mail7'), groups: ['email'] }] }, probe: async () => null, question: 'Emails fail' }).finally(() => { globalThis.fetch = real; });
   assert.equal(r.verdict, 'unsure'); assert.match(r.next, /no working Produck key is set/);
 });
+
+test('an agent that names no problem gets a general look, which can warn but never says GO', () => {
+  const r = { verdict: 'health', title: 't', say: 's', next: 'n' }, one = (affects) => ({ name: 'X', state: 'incident', affects, incident: { title: 'i' }, url: 'u' });
+  assert.match(report({ ...r, checked: [one('yes')] }), /^STOP/); assert.match(report({ ...r, checked: [one('no')] }), /^ASK. Call again/);
+});
