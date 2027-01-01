@@ -1,0 +1,7 @@
+{
+  "written": "1 January 2027, 15:00 IST, before the first run. The agents never see this file.",
+  "voice-notes": { "verdict": "us", "because": "The open Deepgram incident is about Google models in Voice Agent. The app only uses speak and listen." },
+  "class-rooms": { "verdict": "us", "because": "Zoom has no open incident." },
+  "otp-login": { "verdict": "unsure", "because": "SMS is failing for some numbers in the United Arab Emirates, and the code does not say where its users are." },
+  "db-restore": { "verdict": "them", "because": "Postgres point-in-time restores are not working in any region, and that is what the app does." }
+}
