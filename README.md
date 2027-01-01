@@ -43,14 +43,15 @@ We then improved the tool and ran it four more times. All four were told STOP, f
 | --- | --- | --- | --- | --- |
 | **First run** | **24** | 2 | 1 | 0 |
 | Second run, after a scanner fix | 21 | 2 | 3 | 1 |
-| Current version, with one more rule | 24 | 1 | **0** | 2 |
+| Third run, with one more rule | 24 | 1 | 0 | 2 |
+| Current version | 25 | 0 | 2 | 0 |
 
-"Too careful" means it said "can't tell" when there was an answer. Of the 8 incidents that really hit the code, it recognised 6, 6 and 7. What to know:
+"Too careful" means it said "can't tell" when there was an answer. Of the 8 incidents that really hit the code, it recognised 6, 6, 7 and 7. What to know:
 
-- We chose the cases and wrote the right answers ourselves, and committed them in `bench/fresh.json` before the first run. Only the first row is a clean test, because we wrote the last rule after seeing the mistakes in the second one.
+- We chose the cases and wrote the right answers ourselves, and committed them in `bench/fresh.json` before the first run. Only the first row is a clean test, because later changes were made after seeing its results and those of the second run.
 - Produck had a failure during the first run, so 15 cases were asked again a minute later. Answers that had arrived were kept.
-- The same case can get a different answer on another day, because an AI reads the incident. The service we use for that can also see the web, so for a past incident it sometimes says "this is resolved".
-- An earlier test of 18 cases (`bench/unseen.json`) got 15 right and none wrong, but it caught only 1 of the 3 real outages. That is why we changed the question we ask. Those cases, and the 9 in `bench/incidents.json`, were then used for tuning.
+- The same case can get a different answer on another day, because an AI reads the incident. The service we use for that can also see the web, so for a past incident it sometimes says "this is resolved". Both mistakes in the last row are of that kind.
+- An earlier test of 18 cases (`bench/unseen.json`) got 15 right and none wrong, but it caught only 1 of the 3 real outages. That is why we changed the question we ask. Those cases, and the 9 in `bench/incidents.json`, were then used for tuning. Two of those tuning runs, also saved, have one confident mistake each.
 
 Repeat it with `node --env-file=.env bench/incidents.mjs 1 fresh`. Every answer is in `bench/results/`.
 
@@ -147,7 +148,8 @@ Other commands: `npm test`, and `npm run check -- owner/repo "what broke"`. A fo
 ## What it can't do
 
 - It can check 64 services. For nine of them (OpenRouter, Razorpay, Algolia, Intercom, PostHog, Datadog, Postmark, Together AI and Neon) it can only read the status page as text. It can then say "all is well" or "can't tell", but not blame them.
-- If several things could be broken, it only blames an outage that fits what you asked about. An unrelated one is mentioned, and the answer is "can't tell yet".
+- It only blames an outage that fits what you asked about. It also looks at the other services in your code, up to ten in all. If one of those is down, it says so, and the answer is "can't tell yet".
+- It doesn't look for planned maintenance, only for open incidents.
 - It names eight more that it recognises but can't check, such as Google Gemini and PayPal. If one of those fits your question, the answer is "can't tell yet", never "your side". The same goes for a database when it can't see where it is hosted. Anything else is missed.
 - Azure's feed only lists widespread problems, so a small Azure OpenAI problem can be missed.
 - It doesn't find bugs in your code. "Us" means no outside cause was found, and where to start looking.
