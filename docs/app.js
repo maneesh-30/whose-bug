@@ -11,8 +11,8 @@ async function start() {
   const me = await (await fetch('/api/me')).json();
   if (!me.user) {
     if (new URLSearchParams(location.search).has('example')) return openExample(); show('welcome');
-    const why = { login: 'Sign in did not finish. Please try again.', setup: 'GitHub sign in is not set up on this site yet.' }[new URLSearchParams(location.search).get('problem')];
-    if (why) { $('problem').textContent = why; $('problem').hidden = false; } return;
+    const why = { login: 'Sign in did not finish. Please try again.', cookie: 'Your browser did not keep the sign-in cookie. Press the button once more. If this comes back, allow cookies for this site or use a private window.', setup: 'GitHub sign in is not set up on this site yet.' }[new URLSearchParams(location.search).get('problem')];
+    if (why) { $('problem').textContent = why; $('problem').hidden = false; history.replaceState(null, '', '/'); } return;
   }
   $('me').hidden = false; $('login').textContent = me.user.login; $('avatar').src = me.user.avatar; show('pick');
   const r = await fetch('/api/repos'), data = await r.json();

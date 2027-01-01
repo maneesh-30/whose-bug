@@ -83,23 +83,26 @@ async function setupDone(url, res) {
   go(res, '/');
 }
 
+// Each sign-in keeps its own short-lived cookie, so a second click, a second tab or a restart of this site doesn't break it.
 function login(res) {
   const a = app(); if (!a.id) return go(res, LOCAL ? '/setup' : '/?problem=setup');
-  const state = rand(), verifier = rand(); waiting.set(state, { until: Date.now() + 10 * 60_000, verifier });
+  const state = rand(), verifier = rand();
   const q = new URLSearchParams({ client_id: a.id, redirect_uri: `${BASE}/auth/callback`, state, code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' });
-  go(res, `https://github.com/login/oauth/authorize?${q}`, [cookie('state', state, 600)]);
+  go(res, `https://github.com/login/oauth/authorize?${q}`, [cookie(`in-${state}`, verifier, 600)]);
 }
 async function callback(req, url, res) {
-  const state = url.searchParams.get('state'), t = waiting.get(state); waiting.delete(state);
-  if (!t?.verifier || cookies(req).state !== state || !url.searchParams.get('code')) return go(res, '/?problem=login', [cookie('state', '', 0)]);
+  const state = url.searchParams.get('state') ?? '', name = `in-${state}`, known = /^[\w-]{43}$/.test(state), verifier = known ? cookies(req)[name] : null, clear = known ? [cookie(name, '', 0)] : [];
+  const fail = (problem, why) => { log('login', `did not finish: ${why}`); return go(res, session(req) ? '/' : `/?problem=${problem}`, clear); };
+  if (!verifier) return fail('cookie', 'the browser did not send the sign-in cookie back');
+  if (!url.searchParams.get('code')) return fail('login', 'GitHub sent no code');
   const a = app();
-  const r = await fetch('https://github.com/login/oauth/access_token', { method: 'POST', signal: AbortSignal.timeout(15_000), headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: a.id, client_secret: a.secret, code: url.searchParams.get('code'), redirect_uri: `${BASE}/auth/callback`, code_verifier: t.verifier }) });
-  const token = (await r.json().catch(() => ({}))).access_token; if (!token) return go(res, '/?problem=login', [cookie('state', '', 0)]);
-  const me = await (await api('/user', token)).json(); if (!me.login) return go(res, '/?problem=login', [cookie('state', '', 0)]);
+  const r = await fetch('https://github.com/login/oauth/access_token', { method: 'POST', signal: AbortSignal.timeout(15_000), headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ client_id: a.id, client_secret: a.secret, code: url.searchParams.get('code'), redirect_uri: `${BASE}/auth/callback`, code_verifier: verifier }) });
+  const reply = await r.json().catch(() => ({})), token = reply.access_token; if (!token) return fail('login', `GitHub refused (${/^[a-z_]{1,60}$/.test(reply.error) ? reply.error : r.status})`);
+  const me = await (await api('/user', token)).json(); if (!me.login) return fail('login', 'GitHub did not say who signed in');
   log('login', 'signed in', me.login);
   const sid = rand(); sessions.set(sid, { token, user: { login: me.login, avatar: me.avatar_url }, until: Date.now() + HOURS, answers: new Map(), busy: false });
   const installs = await pages('/user/installations', token, 'installations', 1).catch(() => [1]);
-  go(res, installs.length ? '/' : '/auth/access', [cookie('sid', sid, HOURS / 1000), cookie('state', '', 0)]);
+  go(res, installs.length ? '/' : '/auth/access', [cookie('sid', sid, HOURS / 1000), ...clear]);
 }
 
 async function ask(req, res, s) {
