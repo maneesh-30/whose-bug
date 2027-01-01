@@ -35,17 +35,24 @@ Everything below is saved in this repository, including the misses.
 
 To be fair to the runs without it: the edits only made the error message more detailed, and each run said the cause was still unknown. In one of the three runs with it, our check had rated the incident "unclear", and the agent worked out the likely cause from the incident we showed it. That was our mistake: the notice said "all regions", and a plain rule now catches that. This is one outage and one app.
 
-We then improved the tool and ran it three more times. All three were told STOP, found the outage and changed nothing (31 to 59 s), so it is **6 of 6** in total. We also tried the opposite case, an app whose voice stopped while Deepgram had an open incident that did **not** match. Two runs each way: nobody edited anything. The runs with the tool found the incident and ruled it out, the runs without it never noticed it, and the tool made them slower (48 to 59 s against 35 to 38 s). Files: `bench/results/agent/`. In the first runs the tool still has its first name, `us-or-them`. Repeat it with `node bench/agent.mjs db-restore with 1`.
+We then improved the tool and ran it four more times. All four were told STOP, found the outage and changed nothing (31 to 59 s), so it is **7 of 7** in total. We also tried the opposite case, an app whose voice stopped while Deepgram had an open incident that did **not** match. Two runs each way: nobody edited anything. The runs with the tool found the incident and ruled it out, the runs without it never noticed it, and the tool made them slower (48 to 59 s against 35 to 38 s). Files: `bench/results/agent/`. In the first runs the tool still has its first name, `us-or-them`. Repeat it with `node bench/agent.mjs db-restore with 1`.
 
-**Does it read incidents correctly?** We tested it on real incidents it had never seen: 18 cases from 14 status pages, asked once each.
+**Does it read incidents correctly?** We tested it on 27 past incidents from 18 status pages that it had never seen. Each case is a few lines of code and the first notice of a real incident. The scanner works out how the code uses the service, and the tool says whether the incident hits it.
 
-| | Right | Too careful | Confidently wrong |
-| --- | --- | --- | --- |
-| **New incidents** (18 cases) | **15** | 3 | **0** |
-| Incidents we tuned the wording on, first version (9 cases, asked twice) | 16 | 2 | 0 |
-| The same 9 cases, current version, asked once | 8 | 1 | 0 |
+| 27 new incidents | Right | Too careful | Confidently wrong | No reply |
+| --- | --- | --- | --- | --- |
+| **First run** | **24** | 2 | 1 | 0 |
+| Second run, after a scanner fix | 21 | 2 | 3 | 1 |
+| Current version, with one more rule | 24 | 1 | **0** | 2 |
 
-"Too careful" means it said "can't tell" when there was an answer. We wrote the cases and the right answers ourselves, and committed them before the first run: compare the commit that adds `bench/unseen.json` with the time in the result file. Nothing was tuned afterwards. Repeat it with `node --env-file=.env bench/incidents.mjs 1 unseen`. Files: `bench/`.
+"Too careful" means it said "can't tell" when there was an answer. Of the 8 incidents that really hit the code, it recognised 6, 6 and 7. What to know:
+
+- We chose the cases and wrote the right answers ourselves, and committed them in `bench/fresh.json` before the first run. Only the first row is a clean test, because we wrote the last rule after seeing the mistakes in the second one.
+- Produck had a failure during the first run, so 15 cases were asked again a minute later. Answers that had arrived were kept.
+- The same case can get a different answer on another day, because an AI reads the incident. The service we use for that can also see the web, so for a past incident it sometimes says "this is resolved".
+- An earlier test of 18 cases (`bench/unseen.json`) got 15 right and none wrong, but it caught only 1 of the 3 real outages. That is why we changed the question we ask. Those cases, and the 9 in `bench/incidents.json`, were then used for tuning.
+
+Repeat it with `node --env-file=.env bench/incidents.mjs 1 fresh`. Every answer is in `bench/results/`.
 
 ## How Produck is used
 
@@ -75,22 +82,35 @@ We recorded our method in Claude Code with Produck and saved it as two workflows
 
 The second one has no automatic pass. Produck saved its checks as questions for the agent, also when the recorded run used commands. So we wrote our own checker, `reuse/kit/prove.mjs`, which tests the same things with code.
 
-**Does the saved workflow help?** Four broken apps, two runs each way, same model. The right answers were written down before the first run counted here. Two recording runs, which are not counted, came a few minutes earlier.
+**Does the saved workflow help?** Yes, most of all on apps it has never seen. Eight broken apps, two runs each way, same model. The right answers were written down before the first run counted here.
 
 <!--RUNS-->
 | Task | Saved workflow | Right verdict | Passes our checker | Time, middle (range) | Turns, middle |
 | --- | --- | --- | --- | --- | --- |
-| Detailed: every step spelled out | No | 8 of 8 | not graded | 52 s (46 to 66) | 16 |
-| Detailed: every step spelled out | Yes | 8 of 8 | 4 of 4 | 132 s (89 to 173) | 18 |
-| Short: only what broke | No | 7 of 8 | 6 of 8 | 88 s (64 to 186) | 12 |
-| Short: only what broke | Yes | 8 of 8 | 8 of 8 | 82 s (61 to 86) | 15 |
+| **New apps**, only told what broke | No | 3 of 8 | 3 of 8 | 102 s (52 to 125) | 13.5 |
+| **New apps**, only told what broke | Yes | 8 of 8 | 6 of 8 | 76 s (52 to 94) | 15 |
+| First four apps, only told what broke | No | 7 of 8 | 6 of 8 | 88 s (64 to 186) | 12 |
+| First four apps, only told what broke | Yes | 8 of 8 | 8 of 8 | 82 s (61 to 86) | 15 |
+| First four apps, every step spelled out | No | 8 of 8 | not graded | 52 s (46 to 66) | 16 |
+| First four apps, every step spelled out | Yes | 8 of 8 | 4 of 4 | 132 s (89 to 173) | 18 |
 <!--/RUNS-->
 
-**On the realistic task, where the agent is only told what broke, more answers held up with the workflow: 8 of 8 passed our checker, against 6 of 8 without it.** The two failures without it were real mistakes. One listed an incident that was already resolved. The other found that the open incident did not match the code, then still answered "unsure". Time was about the same, with a narrower range. The runs with the workflow took a few more turns and **cost about 31% more** ($0.46 against $0.35 each).
+**On four new apps the workflow was not recorded on, 8 of 8 runs reached the right verdict with it, against 3 of 8 without.** The middle run was also faster (76 s against 102 s). It **cost about 28% more** ($0.49 against $0.39 each). Without the workflow, the agent blamed the wrong side: it cleared a service that really was failing for that app, blamed one whose problem only hits one phone network, or couldn't decide. We wrote those four answers and committed them (`reuse/expected.json`) before the first run. Two of the runs with the workflow had the right verdict but failed our checker, because they also listed Google, whose status page the checker can't read.
 
-**On the detailed task it only made runs slower, and about 50% dearer.** That task already spelled out each step, so there was nothing left for the workflow to add. The checker was added part-way through, so 12 of those 16 runs were graded on the verdict only.
+On the first four apps the gain was smaller: 8 of 8 passed our checker, against 6 of 8 without it, at about 31% more cost ($0.46 against $0.35).
 
-What to know before trusting this table: it is a small test. Both failures without the workflow were on `voice-notes` and `db-restore`, the two apps the workflow was recorded on. On the other two apps, every run passed with or without it. The workflow also spells out some rules that our checker tests, such as how to reach a verdict and giving a reason for each incident, and the short task does not. The workflow changed as it was saved again: the detailed runs used version 4 or 5, the short runs version 6, and `produck/` holds version 8. The first two short runs without the workflow were the slowest, which may be the connection and not the agent. The checker reads live incidents, and one answer that failed its first grading passed, unchanged, once the checker was given a second try at reading a status page. Two runs lost to an internet failure are kept in `reuse/runs/void/`. Each run is a file in `reuse/runs/`, and `node reuse/table.mjs` rebuilds the table.
+**When the task already spelled out every step, the workflow only made runs slower, and about 50% dearer.** There was nothing left for it to add.
+
+What to know before trusting this table:
+
+- It is a small test, and we chose the apps. In `photo-alerts` the right answer is "can't tell". Someone could argue for "them", which is what both runs without the workflow said.
+- The workflow spells out some rules that our checker tests, such as how to reach a verdict. The short task does not.
+- On the first four apps, both failures without the workflow were on the two apps it was recorded on. Two recording runs, which are not counted, came a few minutes before those answers were written.
+- The checker was added part-way through, so 12 of the 16 detailed runs were graded on the verdict only.
+- The workflow changed as it was saved again: version 4 or 5 in the detailed runs, 6 in the first short runs, and 8 on the new apps. `produck/` holds version 8.
+- The checker reads live incidents. One answer that failed its first grading passed, unchanged, once the checker got a second try at reading a status page. Two runs lost to an internet failure are kept in `reuse/runs/void/`.
+
+Each run is a file in `reuse/runs/`, and `node reuse/table.mjs` rebuilds the table.
 
 ## Use it with Claude Code
 
@@ -120,13 +140,15 @@ Other commands: `npm test`, and `npm run check -- owner/repo "what broke"`. A fo
 
 - GitHub access is read only, for the repositories you choose.
 - Code is read in memory and never saved. Finding the services is done by plain rules, not by an AI.
-- Only service names and short facts such as "calls api.deepgram.com/v1/speak" are sent out. Only common words from an address are kept, so names of workspaces, tables and storage buckets are removed first.
+- Only service names and short facts such as "calls api.deepgram.com/v1/speak" are sent out. Only common words from an address are kept, so names of workspaces, tables and storage buckets are removed first. The name of a model you trained yourself is removed too.
+- Your question isn't sent to any outside service by us. If you speak it, your browser's own speech service turns it into text. The spoken answer goes to a voice service, without file names or line numbers.
 - The agent tool never opens a real `.env` file.
 
 ## What it can't do
 
 - It can check 64 services. For nine of them (OpenRouter, Razorpay, Algolia, Intercom, PostHog, Datadog, Postmark, Together AI and Neon) it can only read the status page as text. It can then say "all is well" or "can't tell", but not blame them.
-- It names eight more that it recognises but can't check, such as Google Gemini and PayPal. If one of those fits your question, the answer is "can't tell yet", never "your side". Anything else is missed.
+- If several things could be broken, it only blames an outage that fits what you asked about. An unrelated one is mentioned, and the answer is "can't tell yet".
+- It names eight more that it recognises but can't check, such as Google Gemini and PayPal. If one of those fits your question, the answer is "can't tell yet", never "your side". The same goes for a database when it can't see where it is hosted. Anything else is missed.
 - Azure's feed only lists widespread problems, so a small Azure OpenAI problem can be missed.
 - It doesn't find bugs in your code. "Us" means no outside cause was found, and where to start looking.
 - Status pages can be late. The direct contact catches a service that is completely silent, but not one that answers and gives wrong results.
