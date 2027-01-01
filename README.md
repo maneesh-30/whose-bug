@@ -6,7 +6,7 @@
 
 **Something broke. Is it your app, or a service it depends on?**
 
-**[Open the demo](https://maneesh-30.github.io/whose-bug/)**. It needs no key and no sign-in.
+**[Open the demo](https://maneesh-30.github.io/whose-bug/)**. It needs no key and no sign-in. **[Watch the video](https://youtu.be/AaN7oyiymIc)** (1 min 54 s).
 
 Apps today run on other companies: voice, payments, login, databases, AI. When one of them has an outage, people lose hours looking for a bug that isn't there, and coding agents "fix" code that was never broken.
 
