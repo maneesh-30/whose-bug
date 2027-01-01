@@ -1,0 +1,42 @@
+{
+  "case": "otp-login",
+  "mode": "cold",
+  "n": 1,
+  "at": "2027-01-01T09:32:17.783Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "verdict": "unsure",
+  "finished": true,
+  "seconds": 46,
+  "turns": 16,
+  "toolCalls": 15,
+  "produckCalls": 4,
+  "loadedWorkflow": false,
+  "costUsd": 0.3736065,
+  "session": "7141fb5c-1212-4962-8d43-3d86e7deafd2",
+  "answer": {
+    "services": [
+      {
+        "name": "Twilio",
+        "status_page": "https://status.twilio.com",
+        "file": "app/otp.js",
+        "line": 1
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Twilio",
+        "title": "MMS Delivery Receipt Delays from Twilio to T-Mobile United States",
+        "affects": "no",
+        "why": "app/otp.js line 5 sends a text-only message (no mediaUrl), so it uses SMS, not MMS, and the incident concerns delayed delivery receipts, which the app does not read."
+      },
+      {
+        "service": "Twilio",
+        "title": "SMS Delivery Failures from a Subset of Twilio Alphanumeric Sender IDs to Multiple Networks in United Arab Emirates",
+        "affects": "unclear",
+        "why": "The app sends SMS from process.env.TWILIO_FROM to any phone. The code does not show whether that sender is an alphanumeric ID or whether affected users are in the United Arab Emirates."
+      }
+    ],
+    "verdict": "unsure"
+  }
+}

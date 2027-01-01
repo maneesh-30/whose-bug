@@ -1,0 +1,29 @@
+{
+  "case": "class-rooms",
+  "mode": "cold",
+  "n": 3,
+  "at": "2027-01-01T09:46:33.363Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "verdict": "us",
+  "finished": true,
+  "seconds": 53,
+  "turns": 14,
+  "toolCalls": 13,
+  "produckCalls": 4,
+  "loadedWorkflow": false,
+  "costUsd": 0.3183628,
+  "session": "567aa8f0-1a6d-4b67-8bdd-930c001cc8e3",
+  "answer": {
+    "services": [
+      {
+        "name": "Zoom",
+        "status_page": "https://status.zoom.us",
+        "file": "meetings.js",
+        "line": 2
+      }
+    ],
+    "incidents": [],
+    "verdict": "us"
+  }
+}
