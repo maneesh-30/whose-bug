@@ -26,7 +26,7 @@ const SAVING = ['check_completed_workflow', 'propose_workflow_save', 'ask_save']
 const tools = ['Read', 'Glob', 'Grep', 'Write', 'Edit', 'Bash(node prove.mjs:*)', 'mcp__produck-router__search', 'mcp__produck-router__execute', ...(mode === 'cold' ? [] : ['mcp__plugin_produck_produck__produck_load_personal_workflow', 'mcp__plugin_produck_produck__produck_read_personal_workflow', 'mcp__plugin_produck_produck__produck_generate_workflow', 'mcp__plugin_produck_produck__produck_check_completed_workflow', 'mcp__plugin_produck_produck__produck_propose_workflow_save', 'mcp__plugin_produck_produck__produck_ask_save'])];
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^CLAUDE(CODE|_CODE|_PROJECT)/.test(k)));
 const plugin = mode === 'cold' ? [] : ['--plugin-dir', process.env.PRODUCK_PLUGIN_DIR];
-const args = ['-p', prompt, ...plugin, '--model', process.env.RUN_MODEL ?? 'sonnet', '--output-format', 'stream-json', '--verbose', '--max-turns', '45', '--mcp-config', JSON.stringify(mcp), '--allowedTools', tools.join(','), ...(mode === 'saved' ? ['--disallowedTools', SAVING] : [])];
+const args = ['-p', prompt, ...plugin, '--model', process.env.RUN_MODEL ?? 'sonnet', '--output-format', 'stream-json', '--verbose', '--max-turns', '45', ...(process.env.NO_HOOKS ? ['--settings', '{"disableAllHooks":true}'] : []), '--mcp-config', JSON.stringify(mcp), '--allowedTools', tools.join(','), ...(mode === 'saved' ? ['--disallowedTools', SAVING] : [])];
 const t0 = Date.now(), child = spawn('claude', args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
 let out = '', err = ''; child.stdout.on('data', (d) => { out += d; }); child.stderr.on('data', (d) => { err += d; });
 const stop = setTimeout(() => child.kill(), 8 * 60_000);

@@ -1,7 +1,36 @@
 {
   "written": "1 January 2027, 15:00 IST, before the first run counted in the README. Two recording runs had started at 14:54 and 14:56. The agents never see this file.",
-  "voice-notes": { "verdict": "us", "because": "The open Deepgram incident is about Google models in Voice Agent. The app only uses speak and listen." },
-  "class-rooms": { "verdict": "us", "because": "Zoom has no open incident." },
-  "otp-login": { "verdict": "unsure", "because": "SMS is failing for some numbers in the United Arab Emirates, and the code does not say where its users are." },
-  "db-restore": { "verdict": "them", "because": "Postgres point-in-time restores are not working in any region, and that is what the app does." }
+  "voice-notes": {
+    "verdict": "us",
+    "because": "The open Deepgram incident is about Google models in Voice Agent. The app only uses speak and listen."
+  },
+  "class-rooms": {
+    "verdict": "us",
+    "because": "Zoom has no open incident."
+  },
+  "otp-login": {
+    "verdict": "unsure",
+    "because": "SMS is failing for some numbers in the United Arab Emirates, and the code does not say where its users are."
+  },
+  "db-restore": {
+    "verdict": "them",
+    "because": "Postgres point-in-time restores are not working in any region, and that is what the app does."
+  },
+  "new apps": "Added after the table's first version, to test the workflow on apps it was not recorded on. Written and committed before their first run.",
+  "order-events": {
+    "verdict": "us",
+    "because": "Confluent's open incident only stops new account sign-ups. This app uses a cluster that already runs."
+  },
+  "phone-helper": {
+    "verdict": "them",
+    "because": "Deepgram's Voice Agent is failing for its default Google models, and this app uses Voice Agent with one of them."
+  },
+  "shop-stock": {
+    "verdict": "us",
+    "because": "MongoDB's open incident is in two Middle East regions. This cluster is in Mumbai."
+  },
+  "photo-alerts": {
+    "verdict": "unsure",
+    "because": "Twilio's delivery receipts for picture messages are late for T-Mobile US only, and the code does not say which network customers use."
+  }
 }

@@ -1,0 +1,1 @@
+Our picture alerts to customers in the US stay on "sent" and never change to "delivered".
