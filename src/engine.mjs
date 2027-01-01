@@ -2,7 +2,7 @@
 // The AI only reads incidents. The verdict is worked out by the rules below.
 import { findServices, seenOnly } from './scan.mjs';
 import { readStatus } from './status.mjs';
-import { WORDS, SERVICES, SEEN } from './services.mjs';
+import { WORDS, SERVICES, SEEN, DATABASES } from './services.mjs';
 import { Produck } from './produck.mjs';
 import { findSwap, jobsOf } from './swap.mjs';
 import { reach } from './reach.mjs';
@@ -21,9 +21,34 @@ const SIDES = [[/\b(transcri\w*|caption\w*|listen\w*|stt|mic(rophone)?|understan
 export const startAt = (proof, question) => { const side = SIDES.find(([q]) => q.test(question))?.[1]; return (side && proof.find((p) => side.test(p.what))) || proof[0]; };
 const where = (p) => `${p.file}, line ${p.line}`;
 
+// Some names are everyday words: "the page does not render", "a daily report". They count only when the sentence uses them as a name.
+const EVERYDAY = /^(render|daily|linear|notion|resend|sanity|together|zoom|segment)$/i;
+export function isNamed(name, question) {
+  const word = /^(Google|Together|Azure|Voyage)\b/.test(name) ? name : name.split(' ')[0].replace(/[^\w]/g, '');
+  if (!EVERYDAY.test(word)) return new RegExp(`\\b${word}\\b`, 'i').test(question) || (name === 'Google Cloud' && /\bgcp\b/i.test(question));
+  const w = word.toLowerCase(), q = ` ${question} `;
+  return new RegExp(`\\b(on|at|with|using|from|via|by|through|of|is|has|instead of|replace)\\s+${w}\\b(?!\\s+(the|a|an|my|our|it|report|email|limit|job)s?\\b)`, 'i').test(q)
+    || new RegExp(`\\b${w}('s|\\s+(api|status|outage|account|is|has|was|down|itself))\\b`, 'i').test(q)
+    || new RegExp(`[a-z,]\\s+${w[0].toUpperCase()}${w.slice(1)}\\b`).test(q);
+}
+
+// What a fact or an incident is about, in the same groups as the words people use.
+const ABOUT = [['voice', /speech|voice|aloud|transcri|\btts\b|\bstt\b|audio/i], ['ai', /chat repl|chat\/completions|ai repl|\bchat completions|responses api|messages api|\/responses|\bmodels?\b|claude|\bgpt/i], ['sms', /text message|\bsms\b|\bmms\b|login code|verify/i], ['call', /phone call|\bcalls\b(?! (api|agent|\w+\.))|meeting|\brooms?\b/i],
+  ['email', /\be-?mail|mail\/send/i], ['pay', /payment|checkout|refund|subscription|\bcharge|invoice/i], ['auth', /sign(s|ing)? (people )?in\b|sign-?in|log-?in|oauth|\bauth/i], ['db', /database|postgres|dynamodb|firestore|redis|backup|restore|recovery|rest\/v1|cluster/i], ['files', /storage|stores files|upload|\bs3\b|\bblob\b|\br2\b|image/i],
+  ['search', /search|embedding|vector|index/i], ['jobs', /queue|event|kafka|\bsqs\b|lambda|function/i], ['host', /deploy|web service|hosting|builds?\b/i], ['chat', /push message|channel|posts messages/i], ['repo', /repos|pulls|commits|git\b|actions/i]];
+const topics = (text, groups) => ABOUT.filter(([g, re]) => groups.includes(g) && re.test(text)).map(([g]) => g);
+/** Is this service's problem about the thing the person asked about? An outage in chat replies does not explain a broken payment page. */
+export function aboutIt(s, q) {
+  if (!q || q.named?.some((n) => n.id === s.id)) return true;
+  if (q.guessed) return false;
+  if (s.groups.length < 2) return true;
+  const inc = topics([s.incident?.title, ...(s.incident?.parts ?? [])].join('. '), s.groups), mine = inc.length ? inc : topics((s.facts ?? []).join('. '), s.groups);
+  return !mine.length || mine.some((g) => q.groups.includes(g));
+}
+
 /** Which of the app's services could this question be about? */
 export function relevant(question, services) {
-  const named = services.filter((s) => new RegExp(`\\b${s.name.split(' ')[0].replace(/[^\w]/g, '')}\\b`, 'i').test(question));
+  const named = services.filter((s) => isNamed(s.name, question));
   const groups = Object.keys(WORDS).filter((g) => WORDS[g].test(question));
   const byWord = services.filter((s) => s.groups.some((g) => groups.includes(g)));
   const asksList = /\b(which|what|list)\b.*\b(services?|depend\w*|apis?|providers?|companies|uses?)\b/i.test(question) && !/\b(down|broken|fail\w*|stop\w*|not working|error)\b/i.test(question);
@@ -31,17 +56,20 @@ export function relevant(question, services) {
   return { named, groups, wantsSwap, asksList: asksList && !wantsSwap, services: named.length ? [...new Set([...named, ...byWord])] : byWord, guessed: !named.length && !byWord.length };
 }
 
-/** The AI answers two small questions. This turns them into yes, no or unclear; anything else counts as unclear. */
+/** The AI fills in a short form: what broke, whether the app uses it, and who is hit. These rules turn the form into yes, no or unclear. Anything else counts as unclear. */
 export function parseReading(text) {
   const t = String(text ?? '').replace(/\[\d+\]/g, '').replace(/\*+/g, '').trim();
-  const m = /\b(SAME|DIFFERENT)\b[^A-Za-z]*(EVERYONE|SOME)?\b/.exec(t.slice(0, 80));
-  const affects = m?.[1] === 'DIFFERENT' ? 'no' : m?.[1] === 'SAME' && m[2] === 'EVERYONE' ? 'yes' : 'unclear';
-  const why = (m ? t.slice(m.index + m[0].length) : t).replace(/^[\s.:,;"'—–-]+/, '').split(/(?<=[.!?])\s+/)[0].replace(/\s+([.,])/g, '$1').slice(0, 300);
-  return { affects, same: m?.[1] === 'SAME', why: why ? why[0].toUpperCase() + why.slice(1) : '' };
+  const match = /\b(SAME|PART|DIFFERENT)\b/.exec(t)?.[1], who = /\b(EVERYONE|INSIDE|OUTSIDE|UNKNOWN)\b/.exec(t)?.[1];
+  const affects = match === 'DIFFERENT' || (match && who === 'OUTSIDE') ? 'no' : match === 'SAME' && (who === 'EVERYONE' || who === 'INSIDE') ? 'yes' : 'unclear';
+  const why = (/\bWHY:\s*([\s\S]+)/.exec(t)?.[1] ?? (match ? '' : t)).replace(/^[\s.:,;"'—–-]+/, '').split(/(?<=[.!?])\s+/)[0].replace(/\s+([.,])/g, '$1').slice(0, 300);
+  return { affects, same: match === 'SAME', why: why ? why[0].toUpperCase() + why.slice(1) : '' };
 }
 
 /** The incident itself says it hits everyone. The AI sometimes answers "only some" because the notice also lists each region by name. */
-export const forEveryone = (inc) => { const t = `${inc.title}. ${inc.text}`; return /\b(all|every) (regions?|customers?|users?|accounts?)\b/i.test(t) && !/\b(not|nearly|almost) (all|every)\b|\ball but\b|\bexcept\b|\b(recovered|restored|resolved|operational) (in|for) (all|every)\b/i.test(t); };
+const ALL = /\b(all|every) (regions?\b|(customers?|users?|accounts?)\b(?! (in|on|using|with|who|whose|from|at|of|located)\b))/i, HURTS = /\b(not working|unavailable|unable|fail\w*|down|degrad\w*|errors?|delay\w*|outage|cannot|can't|affect(s|ed|ing)?|impact(s|ed|ing)?|broken|slow)\b/i;
+const SOFT = /\b(not|nearly|almost) (all|every)\b|\ball but\b|\bexcept\b|\b(fix|rolled|rolling|recovered|restored|resolved|mitigated|operational|apologi[sz]e\w*|thank|sorry|monitoring|no longer|unaffected)\b/i;
+/** Only a sentence that itself reports the trouble counts. "A fix has reached all regions" and "we apologise to all customers" do not. */
+export const forEveryone = (inc) => [inc.title, ...String(inc.text ?? '').split(/(?<=[.!?])\s+|\n+/)].some((t) => ALL.test(t) && HURTS.test(t) && !SOFT.test(t));
 /** A problem in another region is settled by comparing names, with no AI. us-east-1 is left out, because other regions lean on it. */
 export const elsewhere = (svc, inc) => Boolean(inc.region && inc.region !== 'us-east-1' && svc.regions?.length && !svc.regions.includes(inc.region));
 
@@ -58,10 +86,14 @@ LIST B, what is broken at ${svc.name}:
 - Parts: ${inc.parts.join(', ') || 'not listed'}
 - Details: ${inc.text.slice(0, 500)}
 
-Question 1: is the broken feature in LIST B one of the features in LIST A? Write SAME if it is, or DIFFERENT if LIST B names another feature or product. Do not assume the app uses anything that LIST A leaves out.
-Question 2: does LIST B hit EVERYONE who uses the broken feature, or only SOME, such as certain regions, countries, networks or plans?
+Work in this order.
+1. BROKEN: name the exact feature that is broken. If only logs, a dashboard, a website, billing or one payment method is broken, name that, not the whole product.
+2. MATCH: compare BROKEN with each line of LIST A. Write SAME if one of them is that feature. Write DIFFERENT if they are all other features or products, even from the same company. Write PART only if a line in LIST A is a bundle that contains the broken feature as an option, such as a hosted checkout page and one payment method. Do not assume the app uses anything that LIST A leaves out, and do not write PART just because both belong to one company.
+3. LIMIT: name the region, country, network, plan, model or provider that the problem is limited to, or write none. "Some users", "some requests", "partial" and "elevated errors" are not limits.
+4. WHO: write EVERYONE if there is no limit. Write INSIDE if LIST A shows the app is within the limit, OUTSIDE if LIST A shows it is not, and UNKNOWN if LIST A does not say.
+5. WHY: one short plain sentence for the app's owner.
 
-Reply with the two words, then one short plain sentence for the app's owner. Example: DIFFERENT SOME. The problem is in phone calls, and your app only sends email.`;
+Reply on one line, like this: BROKEN: phone calls. MATCH: DIFFERENT. LIMIT: India. WHO: UNKNOWN. WHY: The problem is in phone calls, and your app only sends email.`;
 }
 
 /** One AI reading, with a second try when the reply is empty or a service error arrives inside a normal reply. */
@@ -98,9 +130,10 @@ async function readIncident(produck, route, svc, inc, say, problem) {
   }
 }
 
-export function decide({ rel, guessed, blind = [] }) {
-  const hit = rel.filter((s) => s.affects === 'yes');
+export function decide({ rel, guessed, blind = [], q = null }) {
+  const all = rel.filter((s) => s.affects === 'yes'), hit = all.filter((s) => aboutIt(s, q));
   if (hit.length) return { verdict: 'them', hit };
+  if (all.length) return { verdict: 'unsure', unsure: all, aside: all };
   const unsure = rel.filter((s) => s.affects === 'unclear' || s.answers?.ok === false || ['unknown', 'unread'].includes(s.live.state));
   if (!rel.length || unsure.length) return { verdict: 'unsure', unsure };
   return { verdict: guessed || blind.length ? 'unsure' : 'us', unsure: [] };
@@ -119,6 +152,7 @@ function wording(d, rel, guessed, question = '', blind = []) {
     return { title: "It's probably on your side", say: `It's probably on your side. ${clearedText} ${okText}`.replace(/\s+/g, ' ').trim(), next: look?.proof[0] ? `Start where your app uses ${look.name}: ${where(startAt(look.proof, question))}. Check that its key is set and still valid.` : 'Check your latest code change and your keys.' };
   }
   const names = list((d.unsure ?? []).map((s) => s.name));
+  if (d.aside) return { title: `${names} ${d.aside.length > 1 ? 'have problems' : 'has a problem'}, but is it this one?`, say: `I can't tell yet. ${d.aside[0].name} has an open problem that hits this app: "${d.aside[0].incident?.title}". ${guessed ? "But you didn't say which part broke." : "But it doesn't look like the thing you asked about."}`, next: guessed ? 'Say which part broke, such as voice, login or payments.' : `If the broken part needs ${d.aside[0].name}, wait for them. If it doesn't, look in your own code.` };
   if (blind.length && !names) return { title: "We can't tell yet", say: `I can't tell yet. ${rel.length ? `${list(rel.map((s) => s.name))} ${rel.length > 1 ? 'are' : 'is'} not the cause as far as I can see, but your` : 'Your'} app also uses ${list(blind)}, which I can't check.`, next: `Look at ${blind[0]}'s own status page before you change any code.` };
   if (!rel.length) return { title: "We can't tell", say: "I couldn't find an outside service in this project that matches your question, so I can't tell.", next: 'Say what broke in a few words, such as "payments fail" or "emails are not arriving".' };
   if (guessed && !names) return { title: "We can't tell yet", say: `None of the ${rel.length} services I checked reports a problem that matches your app. I need to know what broke to say more.`, next: 'Say which part broke, such as voice, login or payments.' };
@@ -148,7 +182,7 @@ export function health(rel) {
 /** Run a full check. `say` receives each step as it happens. */
 export async function check({ produck, repo, files, known, probe = reach, question = '', auto = false, block = false, say = () => {} }) {
   const t0 = Date.now(), all = known?.services ?? findServices(files);
-  const count = known?.count ?? files.length, extra = known?.extra ?? (files ? seenOnly(files) : []);
+  const count = known?.count ?? files.length, extra = known?.extra ?? (files ? seenOnly(files, all) : []);
   const alsoSaw = extra.length ? ` I also saw ${list(extra)}, which I can't check yet.` : '';
   say({ kind: 'scan', text: `Read ${count} files and found ${all.length} outside service${all.length === 1 ? '' : 's'}`, ms: Date.now() - t0 });
   const q = relevant(question, all);
@@ -191,11 +225,11 @@ export async function check({ produck, repo, files, known, probe = reach, questi
       s.affects = s.live.incidents.length > 3 && reads[n].affects === 'no' ? 'unclear' : reads[n].affects; s.reading = reads[n]; s.incident = s.live.incidents[n];
     }, 3);
   }
-  const blind = q.guessed || q.named.length ? [] : extra.filter((name) => SEEN.find(([n]) => n === name)?.[2].some((g) => q.groups.includes(g)));
-  const d = auto ? { verdict: 'health' } : decide({ rel, guessed: q.guessed, blind });
+  const blind = q.guessed || q.named.length ? [] : extra.filter((name) => [...SEEN, ...DATABASES].find(([n]) => n === name)?.[2].some((g) => q.groups.includes(g)));
+  const d = auto ? { verdict: 'health' } : decide({ rel, guessed: q.guessed, blind, q });
   const weight = (s) => ({ yes: 0, unclear: 1, no: 2 }[s.affects] ?? (s.live.state === 'ok' ? 4 : 3)); if (auto) rel.sort((a, b) => weight(a) - weight(b));
   // When a service is really down for this app, look for a way out straight away.
-  const down = rel.find((s) => s.affects === 'yes'), swap = down && jobsOf(down).length ? await findSwap({ produck, svc: down, readers: found.routes, say }) : null;
+  const down = auto || d.verdict === 'them' ? (d.hit ?? rel).find((s) => s.affects === 'yes') : null, swap = down && jobsOf(down).length ? await findSwap({ produck, svc: down, readers: found.routes, say }) : null;
   const text = auto ? health(rel) : wording(d, rel, q.guessed, question, blind), ready = swap?.jobs.some((j) => j.options.some((o) => o.tried !== false && o.state !== 'incident'));
   if (auto || !blind.length && ['us', 'unsure'].includes(d.verdict)) text.say += alsoSaw;
   if (ready) text.say += ` A way out: ${swap.say}`;

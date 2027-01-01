@@ -81,6 +81,13 @@ export const SEEN = [
   ['Google Maps', /@googlemaps\/|maps\.googleapis\.com/, ['map']], ['OpenWeather', /api\.openweathermap\.org/, []],
 ];
 
+/** Databases that could live anywhere. We can say one is used, but not whether its host has a problem. */
+export const DATABASES = [
+  ['a Postgres database', /["']pg["']|\bpsycopg|\basyncpg\b|postgres(ql)?:\/\/|["']postgres["']/, ['db']], ['a MySQL database', /["']mysql2?["']|\bpymysql\b|mysql:\/\//i, ['db']],
+  ['a MongoDB database', /["']mongo(db|ose)["']|\bpymongo\b|mongodb(\+srv)?:\/\//, ['db']], ['a Redis database', /["']ioredis["']|["']redis["']|\bredis\.Redis\b|rediss?:\/\//, ['db', 'jobs']],
+  ['a database', /\bDATABASE_URL\b|["']@prisma\/client["']|["']drizzle-orm|["']sequelize["']|\bsqlalchemy\b/, ['db']],
+];
+
 // Everyday words people use, and the kind of service each points to.
 export const WORDS = {
   voice: /\b(voice|speech|speak(s|ing)?|spoken|audio|sound|mic(rophone)?|transcri\w*|caption\w*|tts|stt|listen\w*|talk\w*|hear\w*)\b/i,

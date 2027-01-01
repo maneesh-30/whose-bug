@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseReading, decide, relevant, incidentQuestion, check, health } from '../src/engine.mjs';
 import { findServices } from '../src/scan.mjs';
 import { parseIncidents, parseCut, parsePage, usable, readStatus, shrink } from '../src/status.mjs';
-import { forEveryone, elsewhere } from '../src/engine.mjs';
+import { forEveryone, elsewhere, isNamed, aboutIt } from '../src/engine.mjs';
 import { seenOnly } from '../src/scan.mjs';
 import { startAt } from '../src/engine.mjs';
 import { reach, addressOf } from '../src/reach.mjs';
@@ -193,4 +193,34 @@ test('a missing Produck key is named as the reason', async () => {
 test('an agent that names no problem gets a general look, which can warn but never says GO', () => {
   const r = { verdict: 'health', title: 't', say: 's', next: 'n' }, one = (affects) => ({ name: 'X', state: 'incident', affects, incident: { title: 'i' }, url: 'u' });
   assert.match(report({ ...r, checked: [one('yes')] }), /^STOP/); assert.match(report({ ...r, checked: [one('no')] }), /^ASK. Call again/);
+});
+
+test('an outage that has nothing to do with the question is mentioned, but never blamed', async () => {
+  const services = [{ ...svc('openai'), name: 'OpenAI', groups: ['ai', 'voice'], facts: ['gets chat replies (Chat Completions API)'] }, { ...svc('deepgram'), name: 'Deepgram', groups: ['voice'], facts: ['reads text aloud (text-to-speech)'] }];
+  const run = (question) => check({ produck: fake({ 'status.openai': feed({ ...open1, name: 'Chat completions failing' }), deepgram: feed() }, 'SAME EVERYONE. Chat is down.'), repo: 'a/b', known: { count: 1, services }, probe: async () => null, question });
+  for (const q of ['The voice stopped working', 'The button colour is wrong']) { const r = await run(q); assert.equal(r.verdict, 'unsure', q); assert.match(r.title, /is it this one/); }
+  assert.equal((await run('The AI replies stopped')).verdict, 'them'); assert.equal((await run('OpenAI is failing')).verdict, 'them');
+});
+test('a notice about the repair, or an apology, does not mean everyone is affected', () => {
+  for (const text of ['A fix has been rolled out to all regions.', 'We apologise to all customers affected.', 'All customers in EU West are affected.']) assert.equal(forEveryone({ title: 'Slow API in EU West', text }), false, text);
+  assert.equal(forEveryone({ title: 'API down', text: 'This is affecting all customers.' }), true);
+});
+test('everyday words are not taken for service names', () => {
+  for (const [n, q, want] of [['Render', 'The page does not render', false], ['Render', 'Render is down', true], ['Daily', 'Daily report emails fail', false], ['Google Cloud', 'Google login fails', false], ['Resend', 'People cannot resend the code', false], ['Stripe', 'stripe payments fail', true], ['Notion', 'What can I use instead of Notion?', true]]) assert.equal(isNamed(n, q), want, q);
+});
+test('library calls show how a service is used, and a shared call name is not guessed', () => {
+  const facts = (text, path = 'a.js') => Object.fromEntries(findServices([{ path, text }]).map((s) => [s.id, s.facts]));
+  assert.match(facts('import OpenAI from "openai";\nclient.chat.completions.create({})').openai[0], /chat replies/);
+  assert.match(facts('import { auth } from "@clerk/nextjs/server";\nawait auth();').clerk[0], /signs people in/);
+  const two = facts('import Anthropic from "@anthropic-ai/sdk";\nimport twilio from "twilio";\nawait client.messages.create({});'); assert.deepEqual([two.anthropic, two.twilio], [[], []]);
+});
+test('comments and docstrings are not use, and a private model name never leaves', () => {
+  assert.deepEqual(findServices([{ path: 'a.js', text: 'const a = 1; // old: https://api.stripe.com/v1/charges\n/*\nhttps://api.stripe.com/v1\n*/' }, { path: 'b.py', text: '"""Was https://api.stripe.com/v1"""\nx = 1  # https://api.stripe.com/v1' }]), []);
+  assert.equal(findServices([{ path: 'a.js', text: 'const u = "https://api.stripe.com/v1/charges"; // pay' }]).length, 1);
+  const s = JSON.stringify(findServices([{ path: 'a.py', text: 'from livekit.plugins import openai\nx = openai.LLM(model="ft:gpt-4o:acme-secret-bank::abc")\ny = openai.LLM(model="gpt-4o-mini")' }])); assert.ok(!s.includes('acme') && s.includes('gpt-4o-mini'));
+});
+test('a database with an unknown home means "can\'t tell", not "your side"', async () => {
+  const files = [{ path: 'a.js', text: 'import pg from "pg";\nimport { S3Client } from "@aws-sdk/client-s3";\nnew S3Client({});' }];
+  const r = await check({ produck: fake({}, ''), repo: 'a/b', files, probe: async () => null, question: 'Database queries time out' }); assert.equal(r.verdict, 'unsure');
+  assert.deepEqual(seenOnly(files, []), ['a Postgres database']); assert.deepEqual(seenOnly(files, [{ id: 'supabase' }]), []);
 });

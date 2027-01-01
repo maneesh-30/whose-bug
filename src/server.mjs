@@ -29,7 +29,7 @@ const go = (res, to, cookies = []) => { res.writeHead(302, { ...HEADERS, Locatio
 const cookie = (name, value, age) => `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}${SECURE ? '; Secure' : ''}`;
 const cookies = (req) => Object.fromEntries((req.headers.cookie ?? '').split(/;\s*/).filter(Boolean).map((c) => c.split(/=(.*)/s).slice(0, 2)));
 const session = (req) => { const id = cookies(req).sid, s = id && sessions.get(id); if (s && s.until > Date.now()) return s; if (s) sessions.delete(id); return null; };
-async function body(req) { let t = ''; for await (const c of req) { t += c; if (t.length > 10_000) throw Object.assign(new Error('Too much text'), { status: 413 }); } try { return JSON.parse(t || '{}'); } catch { throw Object.assign(new Error('Unreadable request'), { status: 400 }); } }
+async function body(req) { let t = ''; for await (const c of req) { t += c; if (t.length > 10_000) throw Object.assign(new Error('Too much text'), { status: 413 }); } let j; try { j = JSON.parse(t || '{}'); } catch { /* answered below */ } if (!j || typeof j !== 'object') throw Object.assign(new Error('Unreadable request'), { status: 400 }); return j; }
 setInterval(() => { const now = Date.now(); for (const [k, s] of sessions) if (s.until < now) sessions.delete(k); for (const [k, t] of waiting) if (t.until < now) waiting.delete(k); }, 60_000).unref();
 
 function takeTurn(login) {
@@ -122,16 +122,19 @@ async function ask(req, res, s) {
       send({ step: { kind: 'scan', text: `Reading ${repo}` } });
       const { files } = await readRepo(repo, s.token);
       log(no, `repository read ${Date.now() - t0} ms`);
-      s.seen.set(repo, { at: Date.now(), count: files.length, services: findServices(files), extra: seenOnly(files) }); if (s.seen.size > 10) s.seen.delete(s.seen.keys().next().value);
+      const services = findServices(files); s.seen.set(repo, { at: Date.now(), count: files.length, services, extra: seenOnly(files, services) }); if (s.seen.size > 10) s.seen.delete(s.seen.keys().next().value);
     }
     const result = await check({ produck, repo, known: s.seen.get(repo), question: q, auto, block: block === true, say: (step) => { send({ step }); log(no, `${step.kind} ${step.route ?? ''} ${step.ms ? `${step.ms} ms` : ''}`, step.text); } });
     log(no, `answer ${result.verdict} after ${Date.now() - t0} ms`, `${result.say} NEXT: ${result.next}`);
-    const id = randomBytes(9).toString('base64url'); const parts = spoken(`${result.say} ${result.next}`.replace(/(?:[\w.[\]()-]+\/)+([\w.[\]-]+)/g, '$1')); s.answers.set(id, parts); if (s.answers.size > 20) s.answers.delete(s.answers.keys().next().value);
+    const id = randomBytes(9).toString('base64url'); const parts = spoken(`${result.say} ${aloud(result.next)}`); s.answers.set(id, parts); if (s.answers.size > 20) s.answers.delete(s.answers.keys().next().value);
     const full = { ...result, id, parts: parts.length }; if (auto && s.seen.has(repo)) s.seen.get(repo).health = { saved: Date.now(), result: full };
     send({ result: full });
   } catch (e) { send({ error: e.status && e.status < 500 ? e.message : 'The check stopped because of a problem on our side. Please try again.' }); log(no, `stopped after ${Date.now() - t0} ms, status ${e.status ?? 'none'}`, e.message); }
   finally { s[lane] = false; res.end(); }
 }
+
+/** The file and line stay on the screen: they are dull to hear, and the voice service has no need for them. */
+export const aloud = (next) => next.replace(/: \S[^:]*, line \d+\./, '. The file and the line are on your screen.');
 
 /** Splits an answer into short spoken parts, because Produck returns at most 50,000 characters of audio per call. */
 export function spoken(text) {
