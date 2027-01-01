@@ -62,7 +62,8 @@ export function parseReading(text) {
   const match = /\b(SAME|PART|DIFFERENT)\b/.exec(t)?.[1], who = /\b(EVERYONE|INSIDE|OUTSIDE|UNKNOWN)\b/.exec(t)?.[1];
   const affects = match === 'DIFFERENT' || (match && who === 'OUTSIDE') ? 'no' : match === 'SAME' && (who === 'EVERYONE' || who === 'INSIDE') ? 'yes' : 'unclear';
   const why = (/\bWHY:\s*([\s\S]+)/.exec(t)?.[1] ?? (match ? '' : t)).replace(/^[\s.:,;"'—–-]+/, '').split(/(?<=[.!?])\s+/)[0].replace(/\s+([.,])/g, '$1').slice(0, 300);
-  return { affects, same: match === 'SAME', why: why ? why[0].toUpperCase() + why.slice(1) : '' };
+  const limit = /\bLIMIT:\s*(.*?)\.?\s*(?=WHO:|WHY:|$)/s.exec(t)?.[1].trim() ?? '';
+  return { affects, same: match === 'SAME', limit: /^(none|no\b|n\/a|all\b|every|global|worldwide|unknown|not )/i.test(limit) ? '' : limit.slice(0, 120), why: why ? why[0].toUpperCase() + why.slice(1) : '' };
 }
 
 /** The incident itself says it hits everyone. The AI sometimes answers "only some" because the notice also lists each region by name. */
@@ -106,8 +107,14 @@ export async function readAnswer(produck, route, query) {
   }
 }
 
+// Words too general to prove that an app is inside a limit.
+const PLAIN_WORDS = new Set('the and for from with api apis service services users customers requests some subset only default managed provider providers model models region regions network networks your our app apps calls uses sends gets reads'.split(' '));
+const shares = (limit, facts) => { const f = facts.join(' ').toLowerCase(); return (limit.toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g) ?? []).some((w) => !PLAIN_WORDS.has(w) && f.includes(w)); };
+
 /** The rules that have the last word over the AI's reading. */
 export function settle(r, svc, inc) {
+  // A problem limited to one country, network or model is only ours if the code shows we are inside that limit. The AI's word is not enough.
+  if (r.affects === 'yes' && r.limit && !shares(r.limit, [...svc.facts, ...(svc.regions ?? [])])) { r.affects = 'unclear'; r.why = `The problem is limited to ${r.limit}, and your code doesn't show whether that includes you.`; }
   // "No" needs proof of how the app uses the service. Without any, we do not know.
   if (r.affects === 'no' && !svc.facts.length) r.affects = 'unclear';
   if (r.affects === 'unclear' && r.same && svc.facts.length && forEveryone(inc)) { r.affects = 'yes'; r.why = `${svc.name} says this affects everyone: "${inc.title}".`; }

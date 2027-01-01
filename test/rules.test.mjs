@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseReading, decide, relevant, incidentQuestion, check, health } from '../src/engine.mjs';
 import { findServices } from '../src/scan.mjs';
 import { parseIncidents, parseCut, parsePage, usable, readStatus, shrink } from '../src/status.mjs';
-import { forEveryone, elsewhere, isNamed, aboutIt } from '../src/engine.mjs';
+import { forEveryone, elsewhere, isNamed, aboutIt, settle } from '../src/engine.mjs';
 import { seenOnly } from '../src/scan.mjs';
 import { startAt } from '../src/engine.mjs';
 import { reach, addressOf } from '../src/reach.mjs';
@@ -223,4 +223,19 @@ test('a database with an unknown home means "can\'t tell", not "your side"', asy
   const files = [{ path: 'a.js', text: 'import pg from "pg";\nimport { S3Client } from "@aws-sdk/client-s3";\nnew S3Client({});' }];
   const r = await check({ produck: fake({}, ''), repo: 'a/b', files, probe: async () => null, question: 'Database queries time out' }); assert.equal(r.verdict, 'unsure');
   assert.deepEqual(seenOnly(files, []), ['a Postgres database']); assert.deepEqual(seenOnly(files, [{ id: 'supabase' }]), []);
+});
+
+test('an id inside an address does not hide what comes after it', () => {
+  const [r] = findServices([{ path: 'a.js', text: 'fetch(`https://api.render.com/v1/postgres/${db}/recovery`)' }]); assert.match(r.facts[0], /postgres\/…\/recovery \(restores a database/);
+  const [p] = findServices([{ path: 'a.py', text: 'httpx.post(f"https://api.render.com/v1/postgres/{db}/recovery")' }]); assert.match(p.facts[0], /recovery/);
+});
+test('the form the AI fills in is turned into a verdict by rules', () => {
+  const f = (m, w) => parseReading(`BROKEN: x. MATCH: ${m}. LIMIT: y. WHO: ${w}. WHY: Because of x.`);
+  assert.deepEqual(['EVERYONE', 'INSIDE', 'UNKNOWN', 'OUTSIDE'].map((w) => f('SAME', w).affects), ['yes', 'yes', 'unclear', 'no']);
+  assert.equal(f('PART', 'EVERYONE').affects, 'unclear'); assert.equal(f('DIFFERENT', 'EVERYONE').affects, 'no'); assert.equal(f('SAME', 'EVERYONE').why, 'Because of x.');
+});
+
+test('a limit the code says nothing about turns "yes" into "can\'t tell"', () => {
+  const go = (limit, facts) => settle(parseReading(`BROKEN: x. MATCH: SAME. LIMIT: ${limit}. WHO: INSIDE. WHY: It is.`), { name: 'X', facts }, { title: 't', text: '' }).affects;
+  assert.equal(go('C-Spire in the United States', ['sends text messages (SMS)']), 'unclear'); assert.equal(go('Swish', ['takes Swish payments']), 'yes'); assert.equal(go('none', ['sends emails']), 'yes'); assert.equal(go('all regions', ['sends emails']), 'yes');
 });

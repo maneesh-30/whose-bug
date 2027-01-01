@@ -21,7 +21,7 @@ const RULES = SERVICES.map((s) => {
 });
 // Plain names for common short forms, so "STT" or "/speak" is read as the product it is.
 const PLAIN = [[/\b(STT|listen|transcri\w*|speech-to-text)\b/i, 'speech-to-text'], [/\b(TTS|speak|text-to-speech)\b/i, 'text-to-speech'], [/\b(agent\/converse|converse|VoiceAgent|convai)\b/i, 'voice agent'],
-  [/chat\/completions|\bmessages$/i, 'chat replies'], [/embeddings?\b/i, 'embeddings'], [/oauth|authorize|access_token/i, 'sign-in'], [/\/Messages\b/i, 'text messages'], [/\/Calls\b/i, 'phone calls']];
+  [/chat\/completions|\/v1\/messages$/i, 'chat replies'], [/embeddings?\b/i, 'embeddings'], [/oauth|authorize|access_token/i, 'sign-in'], [/\b(recovery|restores?|backups?)\b/i, 'restores a database from a backup'], [/\/Messages\b/i, 'text messages'], [/\/Calls\b/i, 'phone calls']];
 const plain = (f) => { const n = PLAIN.find(([re]) => re.test(f))?.[1]; return n && !f.includes(n) ? `${f} (${n})` : f; };
 // Library calls that show which product is used, when no web address is written in the code.
 const CHAT = [/\bchat\.completions\.(create|parse|stream)\b/, 'gets chat replies (Chat Completions API)'];
@@ -31,7 +31,7 @@ const DOES = {
   together: [CHAT], openrouter: [CHAT], 'azure-openai': [CHAT],
   anthropic: [[/\bmessages\.(create|stream|parse)\b/, 'gets chat replies from Claude (Messages API)'], [/\banthropic\(\s*["']/, 'gets chat replies from Claude']],
   mistral: [[/\bchat\.(complete|stream)\b/, 'gets chat replies'], [/\bmistral\(\s*["']/, 'gets chat replies']],
-  deepgram: [[/\b(transcribe_?(file|url)\w*|listen\.\w+)/i, 'turns speech into text (speech-to-text)'], [/\bspeak\.\w+/, 'reads text aloud (text-to-speech)'], [/\bagent\.(v1|websocket|live)\b|\.agent\(/, 'runs a voice agent (Voice Agent API)']],
+  deepgram: [[/\b(transcribe_?(file|url)\w*|listen\.\w+)/i, 'turns speech into text (speech-to-text)'], [/\bspeak\.\w+/, 'reads text aloud (text-to-speech)'], [/\bthink\b.*\b(google|gemini)\b/i, 'its voice agent thinks with a Google model'], [/\bthink\b.*\b(open_?ai|gpt)\b/i, 'its voice agent thinks with an OpenAI model'], [/\bthink\b.*\b(anthropic|claude)\b/i, 'its voice agent thinks with a Claude model'], [/\bagent\.(v1|websocket|live)\b|\.agent\(/, 'runs a voice agent (Voice Agent API)']],
   elevenlabs: [[/\btext_?to_?speech\b|\bgenerate\(/i, 'reads text aloud (text-to-speech)'], [/\bspeech_?to_?text\b/i, 'turns speech into text (speech-to-text)'], [/\bconversational_?ai\b/i, 'runs a voice agent']],
   assemblyai: [[/\btranscri\w+/i, 'turns speech into text (speech-to-text)']],
   clerk: [[/\b(clerkMiddleware|useSignIn|useSignUp|SignIn(Button)?|UserButton|currentUser|useUser|useAuth|auth(?=\(\))|authMiddleware|requireAuth|clerkClient)\b/, 'signs people in with Clerk']],
@@ -98,7 +98,8 @@ export function findServices(files) {
     const lines = code ? withoutNotes(path, text) : text.split(/\r?\n/), here = hits.map(({ s }) => s.id), before = hits.some(({ s }) => s.id === 'aws') ? text.match(REGION) ?? [] : [];
     for (const r of before) places.add(r);
     for (let i = 0; i < lines.length; i++) {
-      const l = lines[i]; if (l.length > 600 || /^\s*(#|\/\/|\*|<!--)/.test(l)) continue;
+      // An id inside an address, like /postgres/${id}/recovery, must not hide the part after it.
+      const l = lines[i].replace(/\$\{[^}]*\}|(?<=\/)\{[\w.]*\}/g, '_id_'); if (l.length > 600 || /^\s*(#|\/\/|\*|<!--)/.test(l)) continue;
       for (const r of hits) {
         const { s } = r;
         if (manifest) { const m = r.dep?.exec(l); if (m) add(s, 'installed', path, i + 1, `installs ${m[2]}`); continue; }
