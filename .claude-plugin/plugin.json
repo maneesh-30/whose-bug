@@ -1,0 +1,17 @@
+{
+  "name": "whose-bug",
+  "version": "0.1.0",
+  "description": "Before an agent edits code, check whether an outside service is down. Says STOP, GO or ASK.",
+  "author": { "name": "maneesh-30" },
+  "repository": "https://github.com/maneesh-30/whose-bug",
+  "userConfig": {
+    "produck_api_key": { "type": "string", "title": "Produck API key", "description": "Used to check services live. Create one at tryproduck.com.", "sensitive": true, "required": true }
+  },
+  "mcpServers": {
+    "whose-bug": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/src/mcp.mjs"],
+      "env": { "PRODUCK_API_KEY": "${user_config.produck_api_key}" }
+    }
+  }
+}

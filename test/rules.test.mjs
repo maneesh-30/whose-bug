@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseReading, decide, relevant, incidentQuestion, check, health } from '../src/engine.mjs';
@@ -255,4 +256,14 @@ test('the part that is said to be fine is not blamed', () => {
 test('the model in use, Go packages and hosting files are found', () => {
   const [a] = findServices([{ path: 'a.py', text: 'import anthropic\nm = client.messages.create(\n  model="claude-sonnet-4-5",\n)' }]); assert.match(a.facts[0], /model claude-sonnet-4-5/);
   const found = findServices([{ path: 'go.mod', text: 'require github.com/stripe/stripe-go/v76 v76.0.0' }, { path: 'vercel.json', text: '{}' }]); assert.deepEqual(found.map((s) => s.id).sort(), ['stripe', 'vercel']);
+});
+
+test('the Claude Code command names tools that exist, and the plugin holds no key', async () => {
+  const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const plugin = JSON.parse(read('.claude-plugin/plugin.json')), market = JSON.parse(read('.claude-plugin/marketplace.json')), command = read('commands/check.md'), server = read('src/mcp.mjs');
+  assert.equal(market.plugins[0].name, plugin.name);
+  assert.equal(plugin.mcpServers['whose-bug'].env.PRODUCK_API_KEY, '${user_config.produck_api_key}');
+  const tools = [...command.matchAll(/mcp__plugin_whose-bug_whose-bug__(\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(tools, ['check_before_editing', 'find_replacement']);
+  for (const t of tools) assert.ok(server.includes(`name: '${t}'`), t);
 });

@@ -1,0 +1,8 @@
+{
+  "name": "whose-bug",
+  "description": "Is the problem in your app, or in a service it depends on?",
+  "owner": { "name": "maneesh-30" },
+  "plugins": [
+    { "name": "whose-bug", "source": "./", "description": "Before an agent edits code, check whether an outside service is down. Says STOP, GO or ASK." }
+  ]
+}
