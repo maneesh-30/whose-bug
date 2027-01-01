@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import { Produck } from '../src/produck.mjs';
 import { SERVICES } from '../src/services.mjs';
 import { parseIncidents } from '../src/status.mjs';
-import { incidentQuestion, readAnswer } from '../src/engine.mjs';
-const file = new URL('./incidents.json', import.meta.url), bench = JSON.parse(fs.readFileSync(file, 'utf8')), rounds = Number(process.argv[2] ?? 2);
+import { incidentQuestion, readAnswer, settle } from '../src/engine.mjs';
+// node bench/incidents.mjs [rounds] [file]. incidents.json was used while choosing the wording. unseen.json was not.
+const name = process.argv[3] ?? 'incidents', file = new URL(`./${name}.json`, import.meta.url), bench = JSON.parse(fs.readFileSync(file, 'utf8')), rounds = Number(process.argv[2] ?? 2);
 if (!bench.incidents) {
   bench.incidents = {};
   for (const id of new Set(bench.cases.map((c) => c.service))) bench.incidents[id] = parseIncidents(await (await fetch(`${SERVICES.find((s) => s.id === id).status}/api/v2/incidents/unresolved.json`)).text())?.[0];
@@ -14,7 +15,7 @@ const produck = new Produck(), jobs = bench.cases.flatMap((c) => Array.from({ le
 await Promise.all(Array.from({ length: 3 }, async () => { // three at a time, so the router is not flooded
   while (next < jobs.length) {
     const c = jobs[next++], svc = { ...SERVICES.find((s) => s.id === c.service), facts: c.facts };
-    let g; try { g = await readAnswer(produck, 'exa:post:/answer', incidentQuestion(svc, bench.incidents[c.service])); } catch (e) { g = { affects: 'failed', why: e.message }; }
+    let g; try { const inc = bench.incidents[c.incident ?? c.service]; g = settle(await readAnswer(produck, 'exa:post:/answer', incidentQuestion(svc, inc)), svc, inc); } catch (e) { g = { affects: 'failed', why: e.message }; }
     (got[c.id] ??= []).push(g);
   }
 }));
@@ -28,4 +29,4 @@ console.log(`\nRight ${right}, too careful ${careful}, confidently wrong ${wrong
 // Keep the answers, good and bad, so anyone can check the count.
 const at = new Date().toISOString();
 fs.mkdirSync(new URL('./results/', import.meta.url), { recursive: true });
-fs.writeFileSync(new URL(`./results/${at.slice(0, 16).replace(':', '')}.json`, import.meta.url), `${JSON.stringify({ at, reader: 'exa:post:/answer', rounds, right, tooCareful: careful, confidentlyWrong: wrong, callFailed: failed, of: jobs.length, answers: bench.cases.map((c) => ({ id: c.id, service: c.service, expect: c.expect, got: got[c.id] })) }, null, 2)}\n`);
+fs.writeFileSync(new URL(`./results/${at.slice(0, 16).replace(':', '')}-${name}.json`, import.meta.url), `${JSON.stringify({ at, set: name, reader: 'exa:post:/answer', rounds, right, tooCareful: careful, confidentlyWrong: wrong, callFailed: failed, of: jobs.length, answers: bench.cases.map((c) => ({ id: c.id, service: c.service, expect: c.expect, got: got[c.id] })) }, null, 2)}\n`);

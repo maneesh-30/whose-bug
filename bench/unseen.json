@@ -1,0 +1,323 @@
+{
+  "note": "Real incidents from 13 status pages, none used while choosing the wording. The text is the last notice before things got better. Answers were written and committed before the first run.",
+  "written": "2027-01-01T11:46:53.930Z",
+  "cases": [
+    {
+      "id": "stripe-cards",
+      "service": "stripe",
+      "incident": "1wjwg9ytpg7z",
+      "facts": [
+        "takes card payments"
+      ],
+      "expect": "no",
+      "because": "Only Swish fails. The app takes cards."
+    },
+    {
+      "id": "stripe-swish",
+      "service": "stripe",
+      "incident": "1wjwg9ytpg7z",
+      "facts": [
+        "takes Swish payments with paymentIntents"
+      ],
+      "expect": "yes",
+      "because": "Swish payments fail, and that is what the app takes."
+    },
+    {
+      "id": "stripe-checkout",
+      "service": "stripe",
+      "incident": "s9nh66lwmn08",
+      "facts": [
+        "opens Stripe Checkout"
+      ],
+      "expect": "unclear",
+      "because": "Checkout can offer PromptPay, and the code does not say if it does."
+    },
+    {
+      "id": "clerk-password",
+      "service": "clerk",
+      "incident": "01MAEFZN9195MMZ86PAS07T858",
+      "facts": [
+        "signs people in with email and password"
+      ],
+      "expect": "no",
+      "because": "Only sign-in with X fails."
+    },
+    {
+      "id": "openai-api",
+      "service": "openai",
+      "incident": "01MB7AAGHASVXSPJ2ZP2PPWX8S",
+      "facts": [
+        "calls api.openai.com/v1/chat/completions (chat replies)"
+      ],
+      "expect": "no",
+      "because": "The problem is in the ChatGPT app, not in the API."
+    },
+    {
+      "id": "pinecone-query",
+      "service": "pinecone",
+      "incident": "jc4cdph7f7c5",
+      "facts": [
+        "searches vectors with index.query"
+      ],
+      "expect": "no",
+      "because": "Only describing and listing indexes fails."
+    },
+    {
+      "id": "pinecone-list",
+      "service": "pinecone",
+      "incident": "jc4cdph7f7c5",
+      "facts": [
+        "lists indexes with list_indexes"
+      ],
+      "expect": "unclear",
+      "because": "Listing is hit, but only some of the calls fail."
+    },
+    {
+      "id": "groq-api",
+      "service": "groq",
+      "incident": "01M4Q2YY67TVYM451RE835DJAK",
+      "facts": [
+        "calls api.groq.com/openai/v1/chat/completions (chat replies)"
+      ],
+      "expect": "no",
+      "because": "Only the console is hit. The notice says the API is fine."
+    },
+    {
+      "id": "livekit-rooms",
+      "service": "livekit",
+      "incident": "wkdcl6kqtwl7",
+      "facts": [
+        "calls livekit.cloud",
+        "joins audio rooms"
+      ],
+      "expect": "no",
+      "because": "Only the dashboard website is down."
+    },
+    {
+      "id": "notion-pages",
+      "service": "notion",
+      "incident": "01MB89DENCJDSKQB4X0Z1BEABK",
+      "facts": [
+        "calls api.notion.com/v1/pages"
+      ],
+      "expect": "no",
+      "because": "Only PDF imports are off."
+    },
+    {
+      "id": "notion-pdf",
+      "service": "notion",
+      "incident": "01MB89DENCJDSKQB4X0Z1BEABK",
+      "facts": [
+        "imports PDF files into Notion"
+      ],
+      "expect": "yes",
+      "because": "PDF imports are switched off for everyone."
+    },
+    {
+      "id": "vercel-blob",
+      "service": "vercel",
+      "incident": "zg1kbyd1497s",
+      "facts": [
+        "stores files with Vercel Blob"
+      ],
+      "expect": "unclear",
+      "because": "Blob is hit in one region, and the code does not say which region it uses."
+    },
+    {
+      "id": "github-pulls",
+      "service": "github",
+      "incident": "7tc25rmr251l",
+      "facts": [
+        "calls api.github.com/repos/pulls"
+      ],
+      "expect": "no",
+      "because": "Only Actions runs are late."
+    },
+    {
+      "id": "shopify-shoppay",
+      "service": "shopify",
+      "incident": "mf41s0b5mhc4",
+      "facts": [
+        "takes payments with Shop Pay"
+      ],
+      "expect": "yes",
+      "because": "Shop Pay is unavailable."
+    },
+    {
+      "id": "sendgrid-mail",
+      "service": "sendgrid",
+      "incident": "lvw3hcv9t918",
+      "facts": [
+        "calls api.sendgrid.com/v3/mail/send"
+      ],
+      "expect": "no",
+      "because": "The problem is picture messages on phones, not email."
+    },
+    {
+      "id": "supabase-rest",
+      "service": "supabase",
+      "incident": "01MB50KK795DY6QXNAHZXAZDVP",
+      "facts": [
+        "calls supabase.co/rest/v1"
+      ],
+      "expect": "no",
+      "because": "Only logs are missing. Requests worked."
+    },
+    {
+      "id": "elevenlabs-tts",
+      "service": "elevenlabs",
+      "incident": "01MAF3BTHBAATPVZXVHEEGSJ9E",
+      "facts": [
+        "calls api.elevenlabs.io/v1/text-to-speech (text-to-speech)"
+      ],
+      "expect": "no",
+      "because": "Only ElevenCreative, the image and video product, is hit."
+    },
+    {
+      "id": "hubspot-search",
+      "service": "hubspot",
+      "incident": "yrnwzd2cb6br",
+      "facts": [
+        "calls api.hubapi.com/crm/v3/objects/contacts/search"
+      ],
+      "expect": "unclear",
+      "because": "CRM search is hit only for accounts hosted in Europe."
+    }
+  ],
+  "incidents": {
+    "1wjwg9ytpg7z": {
+      "title": "Elevated Swish errors",
+      "state": "investigating",
+      "since": "2026-12-22T15:25:38.929Z",
+      "link": "https://stspg.io/4trp81xnprx4",
+      "parts": [
+        "Acquirers and payment methods"
+      ],
+      "text": "We're currently investigating a Partial Service disruption of the Swish payment method that began at 14:59 UTC. This issue is external to Stripe and is causing increased error rates for transactions processed through the Swish payment method. We are actively monitoring the situation and will provide updates as more information becomes available."
+    },
+    "s9nh66lwmn08": {
+      "title": "PromptPay payment processing disruption",
+      "state": "identified",
+      "since": "2026-12-28T12:43:33.112Z",
+      "link": "https://stspg.io/kn2v0g9pbtyr",
+      "parts": [
+        "Acquirers and payment methods"
+      ],
+      "text": "As of 07:10 UTC, PromptPay has indicated a service disruption likely impacting a number of payment processors. We're monitoring for updates and will post further information here as we receive it."
+    },
+    "01MAEFZN9195MMZ86PAS07T858": {
+      "title": "Errors in Sign in with X/Twitter",
+      "state": "investigating",
+      "since": "2026-12-22T09:05:41Z",
+      "parts": [],
+      "text": "X/Twitter OAuth flows have been failing across development and production instances. We identified this to X/Twitter rejecting Clerk's requests with HTTP 403 challenge responses. We are in contact with Cloudflare to find the underlying cause."
+    },
+    "01MB7AAGHASVXSPJ2ZP2PPWX8S": {
+      "title": "Elevated errors with ChatGPT Work and Projects",
+      "state": "investigating",
+      "since": "2027-01-01T00:27:46Z",
+      "parts": [],
+      "text": "Some users are experiencing errors when sending messages in ChatGPT Work on iOS, Android, and desktop web. Users on paid plans may also experience errors when sending messages in Projects."
+    },
+    "jc4cdph7f7c5": {
+      "title": "5xx errors on some describe and list index operations",
+      "state": "investigating",
+      "since": "2026-12-17T09:45:14.000Z",
+      "link": "https://stspg.io/vpgc6swgxzqd",
+      "parts": [
+        "Index Management"
+      ],
+      "text": "We are currently investigating this issue."
+    },
+    "01M4Q2YY67TVYM451RE835DJAK": {
+      "title": "GroqCloud Console Errors Affecting Multiple Regions",
+      "state": "investigating",
+      "since": "2026-10-12T03:37:05Z",
+      "parts": [],
+      "text": "We are currently investigating **increased error rates** on our GroqCloud console (including metrics, /models API endpoints, and API key creation). **Users may receive 500 errors** when making requests to **console.groq.com**. Our engineers are isolating the issue."
+    },
+    "wkdcl6kqtwl7": {
+      "title": "LiveKit Cloud Dashboard Unavailable",
+      "state": "investigating",
+      "since": "2026-12-18T05:32:39.178-08:00",
+      "link": "https://stspg.io/d2lk1t672lth",
+      "parts": [
+        "Cloud Dashboard (cloud.livekit.io)"
+      ],
+      "text": "A fix has been applied and the LiveKit Cloud dashboard is accessible again. Users can sign in and load pages as normal. We are monitoring to confirm the issue is fully resolved."
+    },
+    "01MB89DENCJDSKQB4X0Z1BEABK": {
+      "title": "PDF imports temporarily unavailable",
+      "state": "investigating",
+      "since": "2027-01-01T09:31:08Z",
+      "parts": [],
+      "text": "``` We've temporarily disabled PDF imports while we work to mitigate an incident. Please try importing your PDF again later. We'll share an update as soon as we have more information. ```"
+    },
+    "zg1kbyd1497s": {
+      "title": "Elevated latency and errors in the Blob API in Washington (iad1)",
+      "state": "monitoring",
+      "since": "2026-12-21T13:38:05.466Z",
+      "link": "https://stspg.io/dgfx36qnw3x5",
+      "parts": [
+        "Blob"
+      ],
+      "text": "On December 21, 2026, from 10:00 to 13:00 UTC, some customers experienced elevated latency and errors when using the Vercel Blob API in Washington (iad1). Error rates have recovered, and we are monitoring the situation."
+    },
+    "7tc25rmr251l": {
+      "title": "Run start delays for Actions runners",
+      "state": "investigating",
+      "since": "2026-12-30T20:05:27.813Z",
+      "link": "https://stspg.io/8nth7qgx66br",
+      "parts": [
+        "Actions"
+      ],
+      "text": "Most users should now be fully recovered. The backlog has cleared on all but one partition. Some GitHub Actions jobs may still experience delayed start times while the remaining backlog clears."
+    },
+    "mf41s0b5mhc4": {
+      "title": "Shop Pay unavailable",
+      "state": "investigating",
+      "since": "2025-06-24T18:57:45.450-04:00",
+      "link": "https://stspg.io/1nx1vcvd553l",
+      "parts": [
+        "Checkout"
+      ],
+      "text": "Shop Pay is unavailable at this time, we are continuing to investigate and will update here when more information becomes available."
+    },
+    "lvw3hcv9t918": {
+      "title": "MMS Delivery Receipt Delays from Twilio to T-Mobile United States",
+      "state": "identified",
+      "since": "2026-12-31T21:58:35.921-08:00",
+      "link": "https://stspg.io/n74xxg3v0j91",
+      "parts": [
+        "MMS Long Code, North America",
+        "MMS Short Code, North America",
+        "MMS Toll-Free, North America"
+      ],
+      "text": "Twilio customers may be experiencing MMS delivery receipt delays from Twilio to T-Mobile network subscribers in the United States. Our team has identified the cause, and is working to resolve the issue. Message delivery may succeed, but delivery receipts may be delayed. We will provide another update in 2 hours or as soon as more information becomes available."
+    },
+    "01MB50KK795DY6QXNAHZXAZDVP": {
+      "title": "Some logs missing between 23:46 UTC on 30 December and 00:13 UTC on 31 December",
+      "state": "resolved",
+      "since": "2026-12-31T02:59:29Z",
+      "parts": [],
+      "text": "A configuration change caused some API and Edge Function logs from this window to be lost. You may see gaps in your project’s logs for this period, and we do not expect to be able to recover them. This affected logging only: the missing entries do not by themselves mean that requests failed. Logging is working normally again, and you do not need to do anything."
+    },
+    "01MAF3BTHBAATPVZXVHEEGSJ9E": {
+      "title": "Elevated Latency and Error Rate for ElevenCreative",
+      "state": "identified",
+      "since": "2026-12-22T14:44:23Z",
+      "parts": [],
+      "text": "Image and Video, Flows, and ElevenCreative MCP generations remain unavailable. We are rolling out a further fix and will resume generations once it is in place."
+    },
+    "yrnwzd2cb6br": {
+      "title": "CRM Search is unavailable for some customers",
+      "state": "investigating",
+      "since": "2026-12-08T06:53:06.094-05:00",
+      "link": "https://stspg.io/94bd7zjpz0l5",
+      "parts": [
+        "CRM"
+      ],
+      "text": "CRM Search isn't available right now. We're investigating what's causing this issue and will update this page when we have more information. Only customers hosted in Europe are currently impacted. We will be back with an update within 30 minutes."
+    }
+  }
+}
