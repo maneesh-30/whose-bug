@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseReading, decide, relevant, incidentQuestion, check, health } from '../src/engine.mjs';
 import { findServices } from '../src/scan.mjs';
-import { parseIncidents, parseCut, parsePage, usable, readStatus } from '../src/status.mjs';
+import { parseIncidents, parseCut, parsePage, usable, readStatus, shrink } from '../src/status.mjs';
+import { forEveryone, elsewhere } from '../src/engine.mjs';
 import { seenOnly } from '../src/scan.mjs';
 import { startAt } from '../src/engine.mjs';
 import { reach, addressOf } from '../src/reach.mjs';
@@ -10,6 +11,9 @@ import { jobsOf } from '../src/swap.mjs';
 import { allowed } from '../src/folder.mjs';
 import { report } from '../src/mcp.mjs';
 import { validRepo } from '../src/github.mjs';
+
+// No test may depend on the real internet: a real outage must never fail our own tests.
+globalThis.fetch = async () => { throw new Error('tests are offline'); };
 
 test('the AI reply becomes yes, no or unclear', () => {
   assert.equal(parseReading('DIFFERENT SOME. Only phone calls are hit.').affects, 'no');
@@ -120,8 +124,54 @@ test('library calls show what is used, and the first place to look fits the ques
 });
 
 test('a service we recognise but cannot check is named, not hidden', async () => {
-  const files = [{ path: 'a.js', text: "import { S3Client } from '@aws-sdk/client-s3';" }, { path: 'README.md', text: 'REPLICATE_API_TOKEN' }, { path: 'test/b.js', text: "require('firebase')" }];
-  assert.deepEqual(seenOnly(files), ['AWS']);
+  const files = [{ path: 'a.js', text: "import Replicate from 'replicate';" }, { path: 'README.md', text: 'PAYPAL_CLIENT_ID' }, { path: 'test/b.js', text: "require('braintrust')" }];
+  assert.deepEqual(seenOnly(files), ['Replicate']);
   const r = await check({ produck: fake({}, ''), repo: 'a/b', files, question: 'Uploads fail' });
-  assert.match(r.say, /I also saw AWS, which I can't check yet/);
+  assert.match(r.say, /I also saw Replicate, which I can't check yet/);
+});
+
+test('history lines like "No incidents reported" never hide a real problem', () => {
+  assert.equal(parsePage('API Degraded Performance. Checkout Partial Outage. Dec 31: No incidents reported').ok, null);
+  assert.equal(parsePage('Dec 31: No incidents reported').ok, null); assert.equal(parsePage('All systems operational. Investigating: we see errors').ok, null);
+  assert.equal(parsePage('<script>"partial outage"</script> All Systems Operational').ok, true);
+});
+test('each company\'s own format becomes the same list, and a broken one is never read as healthy', () => {
+  const names = (text, kind) => parseIncidents(shrink(text, kind)).map((i) => i.title);
+  assert.deepEqual(names(JSON.stringify([{ external_desc: 'Push is late', begin: 'x', most_recent_update: { text: 'y' } }, { external_desc: 'old', end: 'z' }]), 'google'), ['Push is late']);
+  const aws = parseIncidents(shrink(JSON.stringify([{ status: '3', date: '1772369485', arn: 'arn:aws:health:me-central-1::event/x', region_name: 'UAE', service_name: 'Amazon S3', summary: 'Errors', event_log: [{ message: 'm' }] }]), 'aws'));
+  assert.equal(aws[0].region, 'me-central-1'); assert.match(aws[0].title, /Amazon S3: Errors \(UAE\)/);
+  assert.deepEqual(names('<rss><channel><item><title>OpenAI errors</title><description>&lt;p&gt;x&lt;/p&gt;</description></item></channel></rss>', 'azure'), ['OpenAI errors']);
+  assert.deepEqual(names('{"active_incidents":[{"title":"Messages fail","services":["Messaging"]}]}', 'slack'), ['Messages fail']);
+  const page = (status) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { activeIncidents: [{ region: 'EU-1', environment: 'Production', response: { incidents: [{ name: 'Login errors', status }] } }] } } })}</script>`;
+  assert.deepEqual(names(page('investigating'), 'auth0'), ['Login errors (EU-1)']); assert.deepEqual(names(page('operational'), 'auth0'), []);
+  for (const kind of ['google', 'aws', 'azure', 'slack', 'auth0']) assert.throws(() => shrink('<html>504</html>', kind));
+});
+test('an AWS problem in another region is not blamed, and an unknown region is admitted', async () => {
+  const inc = { region: 'me-central-1', place: 'UAE', title: 't', text: '', parts: [] };
+  assert.equal(elsewhere({ regions: ['ap-south-1'] }, inc), true); assert.equal(elsewhere({ regions: [] }, inc), false); assert.equal(elsewhere({ regions: ['ap-south-1'] }, { ...inc, region: 'us-east-1' }), false);
+  const [aws] = findServices([{ path: 'a.js', text: "import { S3Client } from '@aws-sdk/client-s3';\nconst s3 = new S3Client({ region: 'ap-south-1' });" }]);
+  assert.deepEqual(aws.regions, ['ap-south-1']); assert.ok(aws.facts.includes('stores files in Amazon S3'));
+  const run = (regions) => check({ produck: { ...fake({}, ''), run: async () => ({ s: 200, v: JSON.stringify({ incidents: [{ name: 'Down (UAE)', status: 'open', region: 'me-central-1', place: 'UAE' }] }) }) }, repo: 'a/b', known: { count: 1, services: [{ ...aws, id: `aws-${regions.length}`, regions }] }, probe: async () => null, question: 'Uploads fail' });
+  assert.equal((await run(['ap-south-1'])).verdict, 'us'); const r = await run([]); assert.equal(r.verdict, 'unsure'); assert.match(r.checked[0].why, /doesn't say which region/);
+});
+test('a notice that says "all regions" counts for everyone, even when the AI hesitates', async () => {
+  assert.equal(forEveryone({ title: 'Restores not working in all regions', text: '' }), true);
+  for (const title of ['Slow in all but one region', 'Service restored in all regions', 'Not all users affected', 'All regions except Ohio']) assert.equal(forEveryone({ title, text: '' }), false);
+  const ai = async (say, id) => (await check({ produck: fake({ [`status.${id}`]: feed({ ...open1, name: 'Sending fails in all regions' }) }, say), repo: 'a/b', known: { count: 1, services: [{ ...svc(id), groups: ['email'] }] }, probe: async () => null, question: 'Emails fail' })).verdict;
+  assert.equal(await ai('SAME SOME. Five regions.', 'm1'), 'them'); assert.equal(await ai('DIFFERENT SOME. Other feature.', 'm2'), 'us'); assert.equal(await ai('I am not sure.', 'm3'), 'unsure');
+});
+test('a service we cannot check, but that fits the question, means "can\'t tell" and never "your side"', async () => {
+  const files = [{ path: 'a.js', text: "import Stripe from 'stripe';\nimport paypal from '@paypal/checkout-server-sdk';" }], run = (question) => check({ produck: fake({ 'status.stripe': feed(), 'stripe': feed() }, ''), repo: 'a/b', files, probe: async () => null, question });
+  const r = await run('Payments fail'); assert.equal(r.verdict, 'unsure'); assert.match(r.say, /also uses PayPal, which I can't check/);
+  assert.equal((await run('Stripe payments fail')).verdict, 'us');
+});
+test('names a customer chose never leave, only common words from an address', () => {
+  const [f] = findServices([{ path: 'a.js', text: 'fetch("https://abc.supabase.co/rest/v1/customer_salaries?x=1")' }]);
+  assert.ok(!JSON.stringify(f.facts).includes('salaries')); assert.ok(f.facts[0].includes('rest/v1/…'));
+  const [b] = findServices([{ path: 'a.js', text: 'fetch("https://s3.amazonaws.com/acme-payroll/2026.csv")' }]); assert.ok(!JSON.stringify(b.facts).includes('acme'));
+});
+test('running out of credits is said plainly', async () => {
+  const broke = { options: async () => [], discover: async (job) => ({ routes: ['firecrawl:post:/scrape', 'exa:post:/answer'], saved: false }), run: async (_, c) => { if (c.includes('exa:post:/answer')) throw Object.assign(new Error('out of Produck credits'), { status: 402 }); return feed(open1); } };
+  const r = await check({ produck: broke, repo: 'a/b', known: { count: 1, services: [{ ...svc('mail9'), groups: ['email'] }] }, probe: async () => null, question: 'Emails fail' });
+  assert.equal(r.verdict, 'unsure'); assert.match(r.checked[0].why, /credits have run out/);
 });
