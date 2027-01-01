@@ -1,0 +1,10 @@
+# 1 January 2027, run in the root of this repository
+$ produck check 8fd91d4c-c185-45bc-9ce1-60082fd63301 --done
+PASS check-4 `npm test`
+PASS check-5 `git check-ignore .env`
+PASS check-6 `git grep --untracked -nIE "BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30}|sk-[A-Za-z0-9_-]{24}"`
+PASS check-7 `git ls-files --cached --others --exclude-standard`
+ASK check-8 Has every publishable file, every personal-detail match and every example settings entry been judged harmless or listed as a problem?
+ASK check-9 Does the verdict say READY only if all checks passed, and give the reasons either way?
+TOTAL: 4 passed, 0 failed, 2 for the agent
+exit code 0

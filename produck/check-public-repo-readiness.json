@@ -1,0 +1,465 @@
+{
+  "id": "8fd91d4c-c185-45bc-9ce1-60082fd63301",
+  "family": "check-public-repo-readiness",
+  "version": 1,
+  "intent": "Check that a Node project in git is ready to be published as a public repository, starting from the local working tree and changing nothing, by running its tests, confirming the real settings file is ignored, scanning for secrets and personal details, and reviewing the publishable file list, and give a READY or NOT READY verdict with reasons.",
+  "problemSummary": "The user has a local Node project in git that is about to become public and needs a clear verdict on whether it is safe to publish. It is hard because private settings, keys, personal details and stray files can sit in tracked or not-yet-ignored files, and the check itself must not alter the project.",
+  "approachSummary": "Local npm and git commands are run one at a time and judged by exit code: the tests must pass, the real settings file must be ignored, and the secret scan must find nothing. The full list of tracked and unignored files is then read for anything that should stay private, followed by a search for personal details and a read of the example settings file to confirm it holds no real credentials. The verdict is READY only when every command gives its expected exit code and the review finds nothing private.",
+  "skills": [
+    {
+      "id": "skill-1",
+      "name": "Check a Node project before making it public",
+      "steps": [
+        {
+          "id": "step-1",
+          "tool": "Bash",
+          "instructions": "Run the project's test suite from the repository root, as its own command, to show that the code being published works. Report the pass and fail counts.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "npm test"
+            }
+          },
+          "dependsOn": [],
+          "checks": [
+            "The command exits 0 and the summary shows no failed tests."
+          ]
+        },
+        {
+          "id": "step-2",
+          "tool": "Bash",
+          "instructions": "Ask git whether the real settings file is ignored, so that it stays private when the repository is published.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "git check-ignore .env"
+            }
+          },
+          "dependsOn": [],
+          "checks": [
+            "The command exits 0 and prints the settings file name. Exit 1 means it is not ignored or is already tracked, so the verdict is NOT READY."
+          ]
+        },
+        {
+          "id": "step-3",
+          "tool": "Bash",
+          "instructions": "Search tracked and unignored files for private key blocks and common token formats. No match is the wanted result, so exit 1 is a pass here and not an error.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "git grep --untracked -nIE \"BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30}|sk-[A-Za-z0-9_-]{24}\""
+            }
+          },
+          "dependsOn": [],
+          "checks": [
+            "The command exits 1 with no output. Exit 0 means a possible secret was found; any higher code means the scan itself failed and proves nothing."
+          ]
+        },
+        {
+          "id": "step-4",
+          "tool": "Bash",
+          "instructions": "List every file that would be published, both tracked and untracked but not ignored. Read the whole list and name any file that should not be public, such as real settings, keys, logs, databases, private notes or raw run records.",
+          "recommendedArguments": {
+            "command": {
+              "kind": "value",
+              "value": "git ls-files --cached --others --exclude-standard"
+            }
+          },
+          "dependsOn": [],
+          "checks": [
+            "The real settings file is absent from the list, and every entry has been judged suitable for the public or flagged."
+          ]
+        },
+        {
+          "id": "step-5",
+          "tool": "Grep",
+          "instructions": "Search the project for home folder paths, email addresses and hard-coded credentials that the token scan does not cover. Read the lines around each match to tell a real leak from a placeholder, a variable reference or a deliberate public credit.",
+          "recommendedArguments": {
+            "pattern": {
+              "kind": "value",
+              "value": "[A-Za-z]:[\\\\/]+Users|/home/[a-z]|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}|(api[_-]?key|token|secret|password)[\"']?\\s*[:=]\\s*[\"'][^\"']{8,}"
+            },
+            "output_mode": {
+              "kind": "value",
+              "value": "content"
+            },
+            "-i": {
+              "kind": "value",
+              "value": true
+            },
+            "-o": {
+              "kind": "value",
+              "value": true
+            }
+          },
+          "dependsOn": [],
+          "checks": [
+            "Every match is explained as harmless or listed as a reason for NOT READY."
+          ]
+        },
+        {
+          "id": "step-6",
+          "tool": "Read",
+          "instructions": "Read the example settings file shown in the publishable list to confirm that it contains only names, blanks and harmless defaults. Then give READY or NOT READY with the result of each check as the reasons.",
+          "recommendedArguments": {
+            "file_path": {
+              "kind": "slot",
+              "slot": {
+                "name": "example-settings-path",
+                "type": "text"
+              }
+            }
+          },
+          "dependsOn": [
+            "step-4"
+          ],
+          "checks": [
+            "Every key, secret and token entry in the example settings file is blank or an obvious placeholder."
+          ]
+        }
+      ]
+    }
+  ],
+  "deadEnds": [
+    "The first test run, made through PowerShell, left no recorded result, so it could not prove the tests passed. Running the same command through Bash gave a full result."
+  ],
+  "logins": [],
+  "scripts": [],
+  "services": [],
+  "discovery": {
+    "whenToUse": "Use for requests to check whether a local Node project in git is safe and ready to be made public or open source. It starts from the working tree, uses only local npm and git commands plus file reads, and ends in a READY or NOT READY verdict with reasons, leaving the project unchanged.",
+    "notFor": "Not for publishing the repository or an npm package, fixing the problems found, or removing secrets from git history. It does not scan past commits or audit dependencies for vulnerabilities.",
+    "examplePrompts": [
+      "I'm about to open source this Node app. Is it safe to make the repo public? Don't change anything.",
+      "Do a pre-publish check on this project: tests, ignored .env, leaked keys and any files that shouldn't be public.",
+      "Before I flip this repository to public, tell me READY or NOT READY and why.",
+      "Look through my JavaScript repo for secrets or private files that would be exposed if I published it, and make sure the tests pass."
+    ]
+  },
+  "workflow": {
+    "goal": "Give a READY or NOT READY verdict, with reasons, on publishing a local Node project as a public repository, without changing the project.",
+    "sources": [
+      {
+        "kind": "recorded"
+      }
+    ],
+    "assumptions": [
+      {
+        "assumption": "The session is running inside the git working tree of the project to be published.",
+        "probe": {
+          "id": "check-1",
+          "kind": "command",
+          "run": "git rev-parse --is-inside-work-tree",
+          "expect": {
+            "exitCode": 0,
+            "outputMatches": "^true"
+          }
+        }
+      },
+      {
+        "assumption": "The project is a Node project with a test script, and its dependencies are already available.",
+        "probe": {
+          "id": "check-2",
+          "kind": "command",
+          "run": "npm pkg get scripts.test",
+          "expect": {
+            "exitCode": 0,
+            "outputMatches": "^\".+\""
+          }
+        }
+      },
+      {
+        "assumption": "The real settings file is named .env and sits at the repository root.",
+        "probe": {
+          "id": "check-3",
+          "kind": "judgment",
+          "question": "Does the project keep its real settings in .env at the repository root, rather than under another name or in another folder?"
+        }
+      }
+    ],
+    "inputs": [
+      {
+        "name": "example-settings-path",
+        "type": "text",
+        "value": null
+      }
+    ],
+    "scope": {
+      "targets": [
+        "Tracked and unignored files in the project's local git working tree"
+      ],
+      "never": [
+        "Change, create, delete, stage or commit any project file",
+        "Publish the repository or change its visibility",
+        "Print the contents of the real settings file"
+      ],
+      "nonGoals": [
+        "Fixing the problems found",
+        "Scanning past commits for secrets"
+      ]
+    },
+    "decisions": [
+      {
+        "decision": "Run each check as its own command, exactly as written.",
+        "reason": "The person asked for this, and it keeps each exit code separate and readable."
+      },
+      {
+        "decision": "Treat exit 1 from the secret scan as a pass.",
+        "reason": "The person defined it as meaning nothing was found."
+      },
+      {
+        "decision": "Report problems and leave them unfixed.",
+        "reason": "The person asked for a check that changes nothing."
+      }
+    ],
+    "phases": [
+      {
+        "id": "phase-1",
+        "title": "Run the pass or fail checks",
+        "objective": "Establish by exit code that the tests pass, the real settings file is ignored and no known secret format is present.",
+        "fanOut": null,
+        "steps": [
+          {
+            "id": "step-1",
+            "tool": "Bash",
+            "instructions": "Run the project's test suite from the repository root, as its own command, to show that the code being published works. Report the pass and fail counts.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-1"
+            },
+            "effect": "repeatable",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "test result and counts"
+            ]
+          },
+          {
+            "id": "step-2",
+            "tool": "Bash",
+            "instructions": "Ask git whether the real settings file is ignored, so that it stays private when the repository is published.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-2"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "ignore status of the real settings file"
+            ]
+          },
+          {
+            "id": "step-3",
+            "tool": "Bash",
+            "instructions": "Search tracked and unignored files for private key blocks and common token formats. No match is the wanted result, so exit 1 is a pass here and not an error.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-3"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "secret scan result"
+            ]
+          }
+        ],
+        "handoff": {
+          "needs": [],
+          "returns": "The exit code and a short result for each of the three commands."
+        },
+        "approval": null,
+        "verify": {
+          "checks": [
+            {
+              "id": "check-4",
+              "kind": "command",
+              "run": "npm test",
+              "expect": {
+                "exitCode": 0,
+                "outputMatches": null
+              }
+            },
+            {
+              "id": "check-5",
+              "kind": "command",
+              "run": "git check-ignore .env",
+              "expect": {
+                "exitCode": 0,
+                "outputMatches": "\\.env"
+              }
+            },
+            {
+              "id": "check-6",
+              "kind": "command",
+              "run": "git grep --untracked -nIE \"BEGIN [A-Z ]*PRIVATE KEY|gh[pousr]_[A-Za-z0-9]{30}|sk-[A-Za-z0-9_-]{24}\"",
+              "expect": {
+                "exitCode": 1,
+                "outputMatches": null
+              }
+            }
+          ],
+          "by": "worker",
+          "retries": 1,
+          "proves": [
+            "criterion-1",
+            "criterion-2",
+            "criterion-3"
+          ]
+        },
+        "onFailure": [
+          {
+            "signal": "The test command returns no recorded result or exit code.",
+            "action": "retry"
+          }
+        ]
+      },
+      {
+        "id": "phase-2",
+        "title": "Review what would be published and decide",
+        "objective": "Judge whether any publishable file or its contents should stay private, then give the verdict.",
+        "fanOut": null,
+        "steps": [
+          {
+            "id": "step-4",
+            "tool": "Bash",
+            "instructions": "List every file that would be published, both tracked and untracked but not ignored. Read the whole list and name any file that should not be public, such as real settings, keys, logs, databases, private notes or raw run records.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-4"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "exact",
+            "produces": [
+              "publishable file list"
+            ]
+          },
+          {
+            "id": "step-5",
+            "tool": "Grep",
+            "instructions": "Search the project for home folder paths, email addresses and hard-coded credentials that the token scan does not cover. Read the lines around each match to tell a real leak from a placeholder, a variable reference or a deliberate public credit.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-5"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "possible personal details and hard-coded credentials"
+            ]
+          },
+          {
+            "id": "step-6",
+            "tool": "Read",
+            "instructions": "Read the example settings file shown in the publishable list to confirm that it contains only names, blanks and harmless defaults. Then give READY or NOT READY with the result of each check as the reasons.",
+            "basis": {
+              "kind": "recipe",
+              "source": "recorded",
+              "stepId": "step-6"
+            },
+            "effect": "read",
+            "doneCheck": null,
+            "mode": "guidance",
+            "produces": [
+              "example settings review",
+              "READY or NOT READY verdict with reasons"
+            ]
+          }
+        ],
+        "handoff": {
+          "needs": [
+            "phase-1"
+          ],
+          "returns": "A READY or NOT READY verdict with the result of every check and any file or line that should not be public."
+        },
+        "approval": null,
+        "verify": {
+          "checks": [
+            {
+              "id": "check-7",
+              "kind": "command",
+              "run": "git ls-files --cached --others --exclude-standard",
+              "expect": {
+                "exitCode": 0,
+                "outputMatches": null
+              }
+            },
+            {
+              "id": "check-8",
+              "kind": "judgment",
+              "question": "Has every publishable file, every personal-detail match and every example settings entry been judged harmless or listed as a problem?"
+            },
+            {
+              "id": "check-9",
+              "kind": "judgment",
+              "question": "Does the verdict say READY only if all checks passed, and give the reasons either way?"
+            }
+          ],
+          "by": "worker",
+          "retries": 1,
+          "proves": [
+            "criterion-4",
+            "criterion-5"
+          ]
+        },
+        "onFailure": []
+      }
+    ],
+    "victory": [
+      {
+        "id": "criterion-1",
+        "criterion": "The test result is known, and READY requires that all tests pass.",
+        "evidence": "The exit code and summary counts of the test command."
+      },
+      {
+        "id": "criterion-2",
+        "criterion": "The ignore status of the real settings file is known, and READY requires that it is ignored.",
+        "evidence": "The exit code and output of the git ignore check."
+      },
+      {
+        "id": "criterion-3",
+        "criterion": "The secret scan has completed, and READY requires that it found nothing.",
+        "evidence": "Exit code 1 with no output from the scan."
+      },
+      {
+        "id": "criterion-4",
+        "criterion": "Every publishable file has been reviewed for private content.",
+        "evidence": "The full file list, with each personal-detail match and the example settings file accounted for."
+      },
+      {
+        "id": "criterion-5",
+        "criterion": "The person has a READY or NOT READY verdict with reasons.",
+        "evidence": "The final report, naming the result of each check."
+      }
+    ],
+    "gaps": [],
+    "unobservedChecks": [
+      "check-1",
+      "check-2"
+    ]
+  },
+  "familyKey": "check-public-repo-readiness",
+  "successfulRuns": 0,
+  "status": "unverified",
+  "differsBy": [],
+  "forkedFrom": null,
+  "observedTools": [
+    "PowerShell",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Bash",
+    "Grep",
+    "Read",
+    "Grep"
+  ],
+  "harness": "claude-code"
+}
