@@ -1,0 +1,44 @@
+{
+  "case": "otp-login",
+  "mode": "saved",
+  "task": "short",
+  "n": 1,
+  "at": "2027-01-01T10:28:52.314Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "unsure",
+  "finished": true,
+  "seconds": 78,
+  "turns": 16,
+  "toolCalls": 15,
+  "produckCalls": 3,
+  "loadedWorkflow": true,
+  "costUsd": 0.5141751,
+  "session": "96e136aa-e89d-4479-98d8-a512f4d93607",
+  "answer": {
+    "services": [
+      {
+        "name": "Twilio",
+        "status_page": "https://status.twilio.com",
+        "file": "app/otp.js",
+        "line": 5
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Twilio",
+        "title": "MMS Delivery Receipt Delays from Twilio to T-Mobile United States",
+        "affects": "no",
+        "why": "The incident covers MMS components in North America (delivery and receipts to T-Mobile). app/otp.js:5 sends a short text body with no mediaUrl, so the login code goes as SMS, not MMS, and the app does not use delivery receipts."
+      },
+      {
+        "service": "Twilio",
+        "title": "SMS Delivery Failures from a Subset of Twilio Alphanumeric Sender IDs to Multiple Networks in United Arab Emirates",
+        "affects": "unclear",
+        "why": "The incident hits SMS to United Arab Emirates networks from some Alphanumeric Sender IDs (earlier updates also named Long Codes). app/otp.js:5 sends SMS to whatever number the user enters, from process.env.TWILIO_FROM, so neither the destination country nor the sender type is visible in the code."
+      }
+    ],
+    "verdict": "unsure"
+  }
+}

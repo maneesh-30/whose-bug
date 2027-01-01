@@ -1,0 +1,38 @@
+{
+  "case": "db-restore",
+  "mode": "saved",
+  "task": "short",
+  "n": 1,
+  "at": "2027-01-01T10:27:29.246Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "them",
+  "finished": true,
+  "seconds": 81,
+  "turns": 15,
+  "toolCalls": 14,
+  "produckCalls": 3,
+  "loadedWorkflow": true,
+  "costUsd": 0.4622493000000001,
+  "session": "a3caafa3-f087-4f50-b015-d00cc67693ba",
+  "answer": {
+    "services": [
+      {
+        "name": "Render",
+        "status_page": "https://status.render.com",
+        "file": "app/restore.js",
+        "line": 3
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Render",
+        "title": "Postgres PITR restores and logical backups not working in all regions",
+        "affects": "yes",
+        "why": "app/restore.js:3 POSTs to api.render.com/v1/postgres/{id}/recovery, a point-in-time restore of a Render Postgres database. The incident says PITR restores are not working and lists PostgreSQL in Oregon, Frankfurt, Ohio, Singapore and Virginia, so the database's region does not matter."
+      }
+    ],
+    "verdict": "them"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "case": "voice-notes",
+  "mode": "saved",
+  "task": "short",
+  "n": 1,
+  "at": "2027-01-01T10:27:29.231Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "us",
+  "finished": true,
+  "seconds": 83,
+  "turns": 13,
+  "toolCalls": 12,
+  "produckCalls": 3,
+  "loadedWorkflow": true,
+  "costUsd": 0.42511370000000004,
+  "session": "fb840ad0-253a-4feb-bdc5-b5d842004708",
+  "answer": {
+    "services": [
+      {
+        "name": "Deepgram",
+        "status_page": "https://status.deepgram.com",
+        "file": "app/speak.py",
+        "line": 6
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Deepgram",
+        "title": "Voice Agent third-party provider instability (Google)",
+        "affects": "no",
+        "why": "The incident covers only the Voice Agent API's Deepgram-managed Google models. The app reads notes aloud through POST /v1/speak (aura-2-thalia-en, app/speak.py) and transcribes through POST /v1/listen (app/transcribe.py); it never calls Voice Agent."
+      }
+    ],
+    "verdict": "us"
+  }
+}
