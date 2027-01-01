@@ -2,7 +2,7 @@
 // The AI only reads incidents. The verdict is worked out by the rules below.
 import { findServices, seenOnly } from './scan.mjs';
 import { readStatus } from './status.mjs';
-import { WORDS, SERVICES } from './services.mjs';
+import { WORDS, SERVICES, SEEN } from './services.mjs';
 import { Produck } from './produck.mjs';
 import { findSwap, jobsOf } from './swap.mjs';
 import { reach } from './reach.mjs';
@@ -36,8 +36,13 @@ export function parseReading(text) {
   const m = /\b(SAME|DIFFERENT)\b[^A-Za-z]*(EVERYONE|SOME)?\b/.exec(t.slice(0, 80));
   const affects = m?.[1] === 'DIFFERENT' ? 'no' : m?.[1] === 'SAME' && m[2] === 'EVERYONE' ? 'yes' : 'unclear';
   const why = (m ? t.slice(m.index + m[0].length) : t).replace(/^[\s.:,;"'—–-]+/, '').split(/(?<=[.!?])\s+/)[0].replace(/\s+([.,])/g, '$1').slice(0, 300);
-  return { affects, why: why ? why[0].toUpperCase() + why.slice(1) : '' };
+  return { affects, same: m?.[1] === 'SAME', why: why ? why[0].toUpperCase() + why.slice(1) : '' };
 }
+
+/** The incident itself says it hits everyone. The AI sometimes answers "only some" because the notice also lists each region by name. */
+export const forEveryone = (inc) => { const t = `${inc.title}. ${inc.text}`; return /\b(all|every) (regions?|customers?|users?|accounts?)\b/i.test(t) && !/\b(not|nearly|almost) (all|every)\b|\ball but\b|\bexcept\b|\b(recovered|restored|resolved|operational) (in|for) (all|every)\b/i.test(t); };
+/** A problem in another region is settled by comparing names, with no AI. us-east-1 is left out, because other regions lean on it. */
+export const elsewhere = (svc, inc) => Boolean(inc.region && inc.region !== 'us-east-1' && svc.regions?.length && !svc.regions.includes(inc.region));
 
 /** The owner's complaint is left out on purpose: in testing it pushed the reader towards blaming the incident. */
 export function incidentQuestion(svc, inc) {
@@ -70,27 +75,31 @@ export async function readAnswer(produck, route, query) {
 
 async function readIncident(produck, route, svc, inc, say) {
   const t0 = Date.now();
+  if (elsewhere(svc, inc)) { say({ kind: 'read', text: `${svc.name}: the problem in ${inc.place} is not in a region this app uses`, service: svc.id }); return { affects: 'no', why: `The problem is in ${inc.place}, and your app uses ${list(svc.regions)}.` }; }
+  if (inc.region && !svc.regions?.length) return { affects: 'unclear', why: `The problem is only in ${svc.name}'s ${inc.place} region, and your code doesn't say which region you use. If you don't use ${inc.place}, this isn't the cause.` };
+  if (!route) return { affects: 'unclear', why: 'We could not read this incident.' };
   try {
     const r = await readAnswer(produck, route, incidentQuestion(svc, inc));
     // "No" needs proof of how the app uses the service. Without any, we do not know.
     if (r.affects === 'no' && !svc.facts.length) r.affects = 'unclear';
+    if (r.affects === 'unclear' && r.same && svc.facts.length && forEveryone(inc)) { r.affects = 'yes'; r.why = `${svc.name} says this affects everyone: "${inc.title}".`; }
     say({ kind: 'read', text: `${svc.name}: does "${inc.title}" affect this app? ${{ yes: 'Yes', no: 'No', unclear: 'Not sure' }[r.affects]}`, route, ms: Date.now() - t0, service: svc.id });
     return r;
   } catch (e) {
     say({ kind: 'fail', text: `${svc.name}: could not read the incident (${e.message})`, route, service: svc.id });
-    return { affects: 'unclear', why: 'We found an open incident but could not work out whether it affects this app.' };
+    return { affects: 'unclear', why: e.status === 402 ? `Our Produck credits have run out, so we could not compare this with your code. Read it yourself: "${inc.title}".` : 'We found an open incident but could not work out whether it affects this app.' };
   }
 }
 
-export function decide({ rel, guessed }) {
+export function decide({ rel, guessed, blind = [] }) {
   const hit = rel.filter((s) => s.affects === 'yes');
   if (hit.length) return { verdict: 'them', hit };
   const unsure = rel.filter((s) => s.affects === 'unclear' || s.answers?.ok === false || ['unknown', 'unread'].includes(s.live.state));
   if (!rel.length || unsure.length) return { verdict: 'unsure', unsure };
-  return { verdict: guessed ? 'unsure' : 'us', unsure: [] };
+  return { verdict: guessed || blind.length ? 'unsure' : 'us', unsure: [] };
 }
 
-function wording(d, rel, guessed, question = '') {
+function wording(d, rel, guessed, question = '', blind = []) {
   const cleared = rel.filter((s) => s.affects === 'no'), ok = rel.filter((s) => s.live.state === 'ok');
   const clearedText = cleared.map((s) => `${s.name} has an open problem, but it doesn't match how your app uses it.`).join(' ');
   const look = rel.find((s) => s.proof[0]?.kind === 'code') ?? rel[0];
@@ -103,6 +112,7 @@ function wording(d, rel, guessed, question = '') {
     return { title: "It's probably on your side", say: `It's probably on your side. ${clearedText} ${okText}`.replace(/\s+/g, ' ').trim(), next: look?.proof[0] ? `Start where your app uses ${look.name}: ${where(startAt(look.proof, question))}. Check that its key is set and still valid.` : 'Check your latest code change and your keys.' };
   }
   const names = list((d.unsure ?? []).map((s) => s.name));
+  if (blind.length && !names) return { title: "We can't tell yet", say: `I can't tell yet. ${rel.length ? `${list(rel.map((s) => s.name))} ${rel.length > 1 ? 'are' : 'is'} not the cause as far as I can see, but your` : 'Your'} app also uses ${list(blind)}, which I can't check.`, next: `Look at ${blind[0]}'s own status page before you change any code.` };
   if (!rel.length) return { title: "We can't tell", say: "I couldn't find an outside service in this project that matches your question, so I can't tell.", next: 'Say what broke in a few words, such as "payments fail" or "emails are not arriving".' };
   if (guessed && !names) return { title: "We can't tell yet", say: `None of the ${rel.length} services I checked reports a problem that matches your app. I need to know what broke to say more.`, next: 'Say which part broke, such as voice, login or payments.' };
   return { title: "We can't tell yet", say: `I can't tell yet. ${(d.unsure ?? []).some((s) => s.answers?.ok === false) ? `${list(d.unsure.filter((s) => s.answers?.ok === false).map((s) => s.name))} did not answer when I contacted it, whatever its status page says.` : (d.unsure ?? []).some((s) => s.affects === 'unclear') ? `There is an open problem at ${names} that might affect you.` : `I couldn't get a clear status from ${names}.`} ${clearedText}`.trim(), next: d.unsure?.[0]?.reading?.why || `Open the status page of ${names} and look for your region or feature.` };
@@ -150,6 +160,7 @@ export async function check({ produck, repo, files, known, probe = reach, questi
     const swap = await findSwap({ produck, svc: q.named[0], readers: (await reader()).routes, say });
     return { ...base, verdict: 'swap', title: swap.title, say: swap.say, next: swap.next, swap, checked: [], ms: Date.now() - t0 };
   }
+  find(produck, 'ask').catch(() => {}); // asked early, so it is ready if an incident turns up
   const found = await reader();
   say({ kind: 'discover', text: `Produck offered ${found.routes.length} ways to read a web page${found.saved ? ' (saved)' : ''}`, routes: found.routes.slice(0, 5) });
   const rel = await few(picked, async (s) => {
@@ -165,17 +176,18 @@ export async function check({ produck, repo, files, known, probe = reach, questi
     const route = ask.routes.find((r) => /^exa:post:.*\/answer$/.test(r));
     say({ kind: 'discover', text: route ? 'Produck found a service to read the incidents' : 'No service is available to read the incidents', routes: route ? [route] : [] });
     await few(open, async (s) => {
-      const reads = await Promise.all(s.live.incidents.slice(0, 3).map((i) => (route ? readIncident(produck, route, s, i, say) : { affects: 'unclear', why: 'We could not read this incident.' })));
+      const reads = await Promise.all(s.live.incidents.slice(0, 3).map((i) => readIncident(produck, route, s, i, say)));
       const rank = { yes: 0, unclear: 1, no: 2 }, n = reads.map((r, i) => [rank[r.affects], i]).sort((a, b) => a[0] - b[0])[0][1];
       s.affects = s.live.incidents.length > 3 && reads[n].affects === 'no' ? 'unclear' : reads[n].affects; s.reading = reads[n]; s.incident = s.live.incidents[n];
     }, 3);
   }
-  const d = auto ? { verdict: 'health' } : decide({ rel, guessed: q.guessed });
+  const blind = q.guessed || q.named.length ? [] : extra.filter((name) => SEEN.find(([n]) => n === name)?.[2].some((g) => q.groups.includes(g)));
+  const d = auto ? { verdict: 'health' } : decide({ rel, guessed: q.guessed, blind });
   const weight = (s) => ({ yes: 0, unclear: 1, no: 2 }[s.affects] ?? (s.live.state === 'ok' ? 4 : 3)); if (auto) rel.sort((a, b) => weight(a) - weight(b));
   // When a service is really down for this app, look for a way out straight away.
   const down = rel.find((s) => s.affects === 'yes'), swap = down && jobsOf(down).length ? await findSwap({ produck, svc: down, readers: found.routes, say }) : null;
-  const text = auto ? health(rel) : wording(d, rel, q.guessed, question), ready = swap?.jobs.some((j) => j.options.some((o) => o.tried !== false && o.state !== 'incident'));
-  if (auto || d.verdict === 'us' || d.verdict === 'unsure') text.say += alsoSaw;
+  const text = auto ? health(rel) : wording(d, rel, q.guessed, question, blind), ready = swap?.jobs.some((j) => j.options.some((o) => o.tried !== false && o.state !== 'incident'));
+  if (auto || !blind.length && ['us', 'unsure'].includes(d.verdict)) text.say += alsoSaw;
   if (ready) text.say += ` A way out: ${swap.say}`;
   return { ...base, verdict: d.verdict, ...text, swap, ms: Date.now() - t0,
     checked: rel.map((s) => ({ id: s.id, name: s.name, used: s.used, state: s.live.state, url: s.live.url, route: s.live.route, affects: s.affects ?? null, why: s.reading?.why ?? null, canSwap: jobsOf(s).length > 0, answers: s.answers ?? null, incident: s.incident ?? null, facts: s.facts.slice(0, 6), proof: [...new Set([startAt(s.proof, question), ...s.proof])].filter(Boolean).slice(0, 3) })) };
