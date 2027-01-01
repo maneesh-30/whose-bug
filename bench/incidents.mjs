@@ -2,20 +2,24 @@
 import fs from 'node:fs';
 import { Produck } from '../src/produck.mjs';
 import { SERVICES } from '../src/services.mjs';
+import { findServices } from '../src/scan.mjs';
 import { parseIncidents } from '../src/status.mjs';
 import { incidentQuestion, readAnswer, settle } from '../src/engine.mjs';
-// node bench/incidents.mjs [rounds] [file]. incidents.json was used while choosing the wording. unseen.json was not.
+// node bench/incidents.mjs [rounds] [file]. incidents.json was used while choosing the wording. unseen.json was not, until the wording was changed. fresh.json came after that change.
 const name = process.argv[3] ?? 'incidents', file = new URL(`./${name}.json`, import.meta.url), bench = JSON.parse(fs.readFileSync(file, 'utf8')), rounds = Number(process.argv[2] ?? 2);
 if (!bench.incidents) {
   bench.incidents = {};
   for (const id of new Set(bench.cases.map((c) => c.service))) bench.incidents[id] = parseIncidents(await (await fetch(`${SERVICES.find((s) => s.id === id).status}/api/v2/incidents/unresolved.json`)).text())?.[0];
   fs.writeFileSync(file, JSON.stringify(bench, null, 2));
 }
+// Newer cases hold a line of code, and the scanner has to work out the facts itself.
+const factsOf = (c) => c.facts ?? findServices([{ path: c.path ?? 'app.js', text: c.code }]).find((s) => s.id === c.service)?.facts ?? [];
+if (process.argv[4] === 'facts') { for (const c of bench.cases) console.log(c.id.padEnd(22), c.expect.padEnd(8), JSON.stringify(factsOf(c)), '|', bench.incidents[c.incident ?? c.id].title); process.exit(); }
 const produck = new Produck(), jobs = bench.cases.flatMap((c) => Array.from({ length: rounds }, () => c)), got = {}; let next = 0;
 await Promise.all(Array.from({ length: 3 }, async () => { // three at a time, so the router is not flooded
   while (next < jobs.length) {
-    const c = jobs[next++], svc = { ...SERVICES.find((s) => s.id === c.service), facts: c.facts };
-    let g; try { const inc = bench.incidents[c.incident ?? c.service]; g = settle(await readAnswer(produck, 'exa:post:/answer', incidentQuestion(svc, inc)), svc, inc); } catch (e) { g = { affects: 'failed', why: e.message }; }
+    const c = jobs[next++], svc = { ...SERVICES.find((s) => s.id === c.service), facts: factsOf(c) };
+    let g; try { const inc = bench.incidents[c.incident ?? (c.code ? c.id : c.service)]; g = settle(await readAnswer(produck, 'exa:post:/answer', incidentQuestion(svc, inc)), svc, inc); } catch (e) { g = { affects: 'failed', why: e.message }; }
     (got[c.id] ??= []).push(g);
   }
 }));

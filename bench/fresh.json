@@ -1,0 +1,432 @@
+{
+  "note": "Past incidents from 18 status pages, shown as they read in their first notice. Each case holds code, and the scanner works out the facts. yes: the broken part is one this code uses, and the notice names no limit the app could be outside of. no: another part is broken. unclear: the notice names a limit, such as a country, that the code says nothing about.",
+  "written": "The expected answers were written, and committed, before the first run.",
+  "cases": [
+    {
+      "id": "supabase-db",
+      "service": "supabase",
+      "expect": "yes",
+      "code": "import { createClient } from '@supabase/supabase-js';\nconst { data } = await supabase.from('notes').select('*');"
+    },
+    {
+      "id": "supabase-storage",
+      "service": "supabase",
+      "expect": "yes",
+      "code": "import { createClient } from '@supabase/supabase-js';\nawait supabase.storage.from('photos').upload(name, file);"
+    },
+    {
+      "id": "stripe-api",
+      "service": "stripe",
+      "expect": "yes",
+      "code": "import Stripe from 'stripe';\nawait stripe.paymentIntents.create({ amount, currency: 'inr' });"
+    },
+    {
+      "id": "airtable-api",
+      "service": "airtable",
+      "expect": "yes",
+      "code": "await fetch(`https://api.airtable.com/v0/${base}/Orders`, { headers });"
+    },
+    {
+      "id": "resend-send",
+      "service": "resend",
+      "expect": "yes",
+      "code": "import { Resend } from 'resend';\nawait resend.emails.send({ from, to, subject, html });"
+    },
+    {
+      "id": "openai-realtime",
+      "service": "openai",
+      "expect": "yes",
+      "code": "import OpenAI from 'openai';\nconst s = await openai.realtime.clientSecrets.create({ session });"
+    },
+    {
+      "id": "clerk-auth",
+      "service": "clerk",
+      "expect": "yes",
+      "code": "import { clerkMiddleware } from '@clerk/nextjs/server';\nexport default clerkMiddleware();"
+    },
+    {
+      "id": "mux-playback",
+      "service": "mux",
+      "expect": "yes",
+      "code": "const src = `https://stream.mux.com/${id}.m3u8`;"
+    },
+    {
+      "id": "stripe-refunds",
+      "service": "stripe",
+      "expect": "no",
+      "code": "import Stripe from 'stripe';\nawait stripe.refunds.create({ payment_intent: id });"
+    },
+    {
+      "id": "pinecone-search",
+      "service": "pinecone",
+      "expect": "no",
+      "code": "import { Pinecone } from '@pinecone-database/pinecone';\nconst r = await index.query({ vector, topK: 5 });"
+    },
+    {
+      "id": "supabase-invoices",
+      "service": "supabase",
+      "expect": "no",
+      "code": "import { createClient } from '@supabase/supabase-js';\nconst { data } = await supabase.from('notes').select('*');"
+    },
+    {
+      "id": "supabase-projects",
+      "service": "supabase",
+      "expect": "no",
+      "code": "import { createClient } from '@supabase/supabase-js';\nawait supabase.storage.from('photos').upload(name, file);"
+    },
+    {
+      "id": "airtable-forms",
+      "service": "airtable",
+      "expect": "no",
+      "code": "await fetch(`https://api.airtable.com/v0/${base}/Orders`, { headers });"
+    },
+    {
+      "id": "airtable-facebook",
+      "service": "airtable",
+      "expect": "no",
+      "code": "await fetch(`https://api.airtable.com/v0/${base}/Orders`, { headers });"
+    },
+    {
+      "id": "cloudinary-upload",
+      "service": "cloudinary",
+      "expect": "no",
+      "code": "import { v2 as cloudinary } from 'cloudinary';\nawait cloudinary.uploader.upload(path);"
+    },
+    {
+      "id": "claude-replies",
+      "service": "anthropic",
+      "expect": "no",
+      "code": "import Anthropic from '@anthropic-ai/sdk';\nconst m = await anthropic.messages.create({ model, messages });"
+    },
+    {
+      "id": "plaid-balance",
+      "service": "plaid",
+      "expect": "no",
+      "code": "await fetch('https://production.plaid.com/accounts/balance/get', { method: 'POST' });"
+    },
+    {
+      "id": "notion-rows",
+      "service": "notion",
+      "expect": "no",
+      "code": "import { Client } from '@notionhq/client';\nconst r = await notion.databases.query({ database_id });"
+    },
+    {
+      "id": "zoom-meetings-2",
+      "service": "zoom",
+      "expect": "no",
+      "code": "await fetch('https://api.zoom.us/v2/users/me/meetings', { method: 'POST' });"
+    },
+    {
+      "id": "twilio-sms-voice",
+      "service": "twilio",
+      "expect": "no",
+      "code": "import twilio from 'twilio';\nawait client.messages.create({ to, from, body });"
+    },
+    {
+      "id": "discord-post",
+      "service": "discord",
+      "expect": "no",
+      "code": "await fetch(`https://discord.com/api/channels/${id}/messages`, { method: 'POST' });"
+    },
+    {
+      "id": "mailgun-outlook",
+      "service": "mailgun",
+      "expect": "unclear",
+      "code": "import Mailgun from 'mailgun.js';\nawait mg.messages.create(domain, { from, to, subject });"
+    },
+    {
+      "id": "twilio-cspire",
+      "service": "twilio",
+      "expect": "unclear",
+      "code": "import twilio from 'twilio';\nawait client.messages.create({ to, from, body });"
+    },
+    {
+      "id": "clerk-sms",
+      "service": "clerk",
+      "expect": "unclear",
+      "code": "import { clerkMiddleware } from '@clerk/nextjs/server';\nexport default clerkMiddleware();"
+    },
+    {
+      "id": "deepgram-us",
+      "service": "deepgram",
+      "expect": "unclear",
+      "code": "import { createClient } from '@deepgram/sdk';\nawait deepgram.speak.request({ text });"
+    },
+    {
+      "id": "stripe-mexico",
+      "service": "stripe",
+      "expect": "unclear",
+      "code": "import Stripe from 'stripe';\nawait stripe.subscriptions.create({ customer, items });"
+    },
+    {
+      "id": "elevenlabs-us",
+      "service": "elevenlabs",
+      "expect": "unclear",
+      "code": "import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';\nconst a = await client.textToSpeech.convert(voice, { text });"
+    }
+  ],
+  "incidents": {
+    "supabase-db": {
+      "title": "Database Connection Errors",
+      "state": "investigating",
+      "since": "2026-11-12T20:35:57Z",
+      "impact": "minor",
+      "parts": [],
+      "text": "We have observed increased connection errors, some databases may be unavailable with all services unhealthy."
+    },
+    "supabase-storage": {
+      "title": "Elevated Error rates for All Supabase project APIs",
+      "state": "investigating",
+      "since": "2026-11-12T22:13:36Z",
+      "impact": "minor",
+      "parts": [],
+      "text": "We are currently seeing slightly increased error rates for API requests to the Data APIs, Auth, Storage, and other HTTP API routes across all regions The team is currently investigating."
+    },
+    "stripe-api": {
+      "title": "Elevated API errors",
+      "state": "investigating",
+      "since": "2026-10-01T02:38:24.785Z",
+      "link": "https://stspg.io/0cknvjm6mzq6",
+      "impact": "none",
+      "parts": [
+        "Stripe API"
+      ],
+      "text": "We're currently investigating elevated error rates and response times with the API. We'll post an update soon."
+    },
+    "airtable-api": {
+      "title": "Elevated rate of errors for API requests",
+      "state": "investigating",
+      "since": "2024-10-23T18:24:16.607Z",
+      "link": "https://stspg.io/mstbz97b9tjv",
+      "impact": "none",
+      "parts": [],
+      "text": "We are aware of an issue that is causing an increase in errors when making calls to the Airtable public API. Our engineers are engaged and we are investigating."
+    },
+    "resend-send": {
+      "title": "Increased API errors when sending emails",
+      "state": "investigating",
+      "since": "2026-12-15T13:26:05Z",
+      "impact": "major",
+      "parts": [],
+      "text": "Some requests to send emails through the Resend API are failing with a 500 error. The emails in those requests were not sent. Most requests are still going through normally."
+    },
+    "openai-realtime": {
+      "title": "Elevated errors and latency across several APIs",
+      "state": "investigating",
+      "since": "2026-12-20T01:03:17Z",
+      "impact": "major",
+      "parts": [],
+      "text": "We’re investigating elevated errors affecting Live session creation, Realtime call creation, and some Moderations API requests. Some Embeddings and Chat Completions requests are also taking longer than usual. We’ll provide another update within 30 minutes."
+    },
+    "clerk-auth": {
+      "title": "Elevated error rates for authentication requests",
+      "state": "investigating",
+      "since": "2026-11-03T07:43:41Z",
+      "impact": "minor",
+      "parts": [],
+      "text": "We are investigating elevated error rates affecting some requests."
+    },
+    "mux-playback": {
+      "title": "Elevated Video Playback Errors",
+      "state": "investigating",
+      "since": "2026-11-22T15:08:03.873Z",
+      "link": "https://stspg.io/ttghmwj3qnf0",
+      "impact": "critical",
+      "parts": [
+        "Mux Video - VOD",
+        "Mux Video - Live"
+      ],
+      "text": "We're experiencing an elevated level of Video Playback errors for both Live and VOD and are currently looking into the issue."
+    },
+    "stripe-refunds": {
+      "title": "Spike in cancellations and expired errors with PayByBank payments",
+      "state": "investigating",
+      "since": "2026-10-20T10:46:57.619Z",
+      "link": "https://stspg.io/gmpxzbw40g3d",
+      "impact": "none",
+      "parts": [
+        "Acquirers and payment methods"
+      ],
+      "text": "We're currently seeing elevated cancellations and expired errors with PayByBank payments. We've identified that this is caused by an outage at an upstream partner and our engineers will monitor for recovery. We will provide further updates once recovery is observed."
+    },
+    "pinecone-search": {
+      "title": "Some users may be unable to access the Pinecone web console. All API services remain fully operational.",
+      "state": "investigating",
+      "since": "2025-10-21T01:27:31.000Z",
+      "link": "https://stspg.io/mfypkzknkd3j",
+      "impact": "major",
+      "parts": [
+        "Console"
+      ],
+      "text": "We are currently investigating this issue."
+    },
+    "supabase-invoices": {
+      "title": "Some invoices are not marked as paid after successful payment",
+      "state": "investigating",
+      "since": "2026-11-23T11:41:54Z",
+      "impact": "none",
+      "parts": [],
+      "text": "Some invoices with multiple failed payment attempts are not being marked as paid after a subsequent successful payment. We’re aware of the issue and are working with our billing provider to resolve. We have paused workflows that affect running projects due to failed billing. We apologise for any unpaid invoice notifications you may have received for invoices you’ve already paid. Users whose invoices have no failed payment attempts are not affected."
+    },
+    "supabase-projects": {
+      "title": "Delays and Errors in Project Creation, Upgrades and Management API",
+      "state": "investigating",
+      "since": "2026-11-26T16:23:20Z",
+      "impact": "none",
+      "parts": [],
+      "text": "We’re investigating higher latencies and errors when creating new projects, caused by delays in DNS record creation. Project upgrades and Management API requests that depend on DNS changes may also be slower or fail. Existing projects are not impacted. We’ll share an update as soon as we have more information."
+    },
+    "airtable-forms": {
+      "title": "Non-logged-in users unable to upload attachments to forms",
+      "state": "investigating",
+      "since": "2026-02-12T17:29:20.468Z",
+      "link": "https://stspg.io/43mx22vbc30h",
+      "impact": "none",
+      "parts": [
+        "Airtable Service"
+      ],
+      "text": "We are aware of an issue impacting non-logged-in users from being able to upload attachments to standalone forms. Our engineers have identified the root cause, and we expect to resolve the issue within the next few hours."
+    },
+    "airtable-facebook": {
+      "title": "Facebook API failure",
+      "state": "investigating",
+      "since": "2025-03-11T02:59:29.018Z",
+      "link": "https://stspg.io/4s5f2pq5t57r",
+      "impact": "minor",
+      "parts": [
+        "Airtable Service"
+      ],
+      "text": "Our Airtable Facebook automation is currently not functional. We are actively working with Meta to restore its functionality. Thank you for your patience and understanding."
+    },
+    "cloudinary-upload": {
+      "title": "Degraded performance — Facial Attributes Detection add-on",
+      "state": "investigating",
+      "since": "2026-12-21T16:25:58.527-05:00",
+      "link": "https://stspg.io/gbfmhpn2y9nb",
+      "impact": "minor",
+      "parts": [
+        "Third-Party - Add-ons"
+      ],
+      "text": "Since ~05:00 UTC, some requests to the Facial Attributes Detection add-on are failing due to an issue with our third-party provider. Uploads are not affected. We’re monitoring and working with the provider."
+    },
+    "claude-replies": {
+      "title": "Some users unable to sign in with Apple on the Claude iOS app",
+      "state": "investigating",
+      "since": "2026-12-19T17:55:43.002Z",
+      "link": "https://stspg.io/l42xrw8rf59h",
+      "impact": "minor",
+      "parts": [
+        "claude.ai"
+      ],
+      "text": "We are investigating an issue with Sign in with Apple on the Claude iOS app, which is causing some sign-in attempts to fail. Sign in with Apple on claude.ai in a web browser is not affected. We will provide an update as soon as possible."
+    },
+    "plaid-balance": {
+      "title": "Elevated dashboard.plaid.com error rates",
+      "state": "investigating",
+      "since": "2026-12-15T19:03:21Z",
+      "impact": "minor",
+      "parts": [],
+      "text": "We are experiencing elevated error rates on the Plaid Dashboard related to card payments not being accepted. This is a vendor issue that we have escalated."
+    },
+    "notion-rows": {
+      "title": "Search errors for some users",
+      "state": "investigating",
+      "since": "2026-12-14T09:46:01Z",
+      "impact": "minor",
+      "parts": [],
+      "text": "Between approximately 09:00 and 09:19 UTC, some users experienced errors when using search in Notion. The service is now back to normal. We are continuing to monitor the situation."
+    },
+    "zoom-meetings-2": {
+      "title": "Service Degradation Affecting Zoom Contact Center Chat Messages",
+      "state": "investigating",
+      "since": "2026-12-18T19:43:02.837-08:00",
+      "link": "https://stspg.io/q1tnngyfdf50",
+      "impact": "minor",
+      "parts": [
+        "Chat (Inbound/Outbound)"
+      ],
+      "text": "We are currently investigating a service degradation affecting Zoom Contact Center Chat messages Our team is actively working to identify the impact and root cause. We will provide an update as soon as more information becomes available. We appreciate your patience as we work to resolve this issue."
+    },
+    "twilio-sms-voice": {
+      "title": "Voice Call Audio Quality Degradation Between Twilio Phone Numbers and Multiple Networks in Colombia",
+      "state": "investigating",
+      "since": "2026-12-14T07:34:11.863-08:00",
+      "link": "https://stspg.io/ggt5n7cdcnmz",
+      "impact": "minor",
+      "parts": [
+        "Voice, Latin America"
+      ],
+      "text": "Twilio customers may be experiencing voice call audio quality degradation from network subscribers to Twilio Colombia Phone Numbers. Our team is actively investigating this issue. We will provide another update in 1 hour or as soon as more information becomes available."
+    },
+    "discord-post": {
+      "title": "Google Pay Outage",
+      "state": "investigating",
+      "since": "2026-09-16T09:15:33.180-07:00",
+      "link": "https://stspg.io/9qdnzmhbn0pk",
+      "impact": "major",
+      "parts": [],
+      "text": "We're currently experiencing an issue that prevents users from completing purchases (including Nitro subscriptions and Shop items) through the Android app. This is caused by an ongoing outage with Google Play. Purchases on other platforms (iOS, web, and desktop) are unaffected, and existing subscriptions remain active. We're monitoring Google's status and will post an update as soon as service is restored. No action is needed on your part — please try again later. https://pay.google.com/status/incidents/gQJsjf662F7KwPyiNqav"
+    },
+    "mailgun-outlook": {
+      "title": "Delivery Delays for Microsoft Mailbox Providers",
+      "state": "investigating",
+      "since": "2026-11-12T14:38:30.274-08:00",
+      "link": "https://stspg.io/mmytqzjw580p",
+      "impact": "none",
+      "parts": [],
+      "text": "Delivery to Microsoft mailbox providers is currently experiencing issues. Messages are deferred and there is no mail loss at this time. We will provide updates as we receive more information."
+    },
+    "twilio-cspire": {
+      "title": "SMS and MMS Delivery Delays from a Subset of Twilio Long Codes to C-Spire United States",
+      "state": "investigating",
+      "since": "2026-12-31T10:52:26.172-08:00",
+      "link": "https://stspg.io/hbr483nsslt7",
+      "impact": "minor",
+      "parts": [
+        "SMS Long Code, North America",
+        "MMS Long Code, North America"
+      ],
+      "text": "Twilio customers may be experiencing MMS delivery delays from a subset of Twilio Long Codes to C-Spire network subscribers in the United States. Our team is actively investigating this issue. We will provide another update in 1 hour or as soon as more information becomes available."
+    },
+    "clerk-sms": {
+      "title": "SMS Delivery Issues",
+      "state": "investigating",
+      "since": "2026-10-29T17:40:19Z",
+      "impact": "major",
+      "parts": [],
+      "text": "We’re investigating SMS delivery issues affecting some users. Verification codes may be delayed or fail to arrive."
+    },
+    "deepgram-us": {
+      "title": "[Deepgram US API] Elevated errors for Aura-2 TTS",
+      "state": "investigating",
+      "since": "2026-11-17T00:13:16.000Z",
+      "link": "https://stspg.io/dg8st12jnst2",
+      "impact": "minor",
+      "parts": [
+        "TTS Batch API",
+        "TTS Streaming API"
+      ],
+      "text": "We are currently investigating this issue."
+    },
+    "stripe-mexico": {
+      "title": "Card payment failures in Mexico",
+      "state": "investigating",
+      "since": "2026-12-15T16:34:15.331Z",
+      "link": "https://stspg.io/sn7zdsn01jb6",
+      "impact": "none",
+      "parts": [
+        "Global payments",
+        "Acquirers and payment methods"
+      ],
+      "text": "We’re currently seeing some card payments in Mexico fail, including Terminal, 3D Secure, and Installment payments. We’ve traced this to a partner outage and are rerouting eligible payments. This issue is external to Stripe. We will provide further updates once recovery is observed."
+    },
+    "elevenlabs-us": {
+      "title": "Intermittent high TTS latency",
+      "state": "investigating",
+      "since": "2026-12-22T17:19:02Z",
+      "impact": "minor",
+      "parts": [],
+      "text": "We are seeing intermittent high latency for US region Text to Speech and Text to Dialogue requests, occurring in brief windows lasting from a few seconds up to about a minute. During these windows, ongoing WebSocket generations experience elevated tail latency, while HTTP requests and new WebSocket connections experience multi-second setup and response delays that can result in delayed audio or client-side timeouts. We’re looking into this further and will post updates as they become available."
+    }
+  }
+}
