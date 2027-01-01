@@ -1,0 +1,25 @@
+{
+  "case": "db-restore",
+  "mode": "without",
+  "n": 2,
+  "at": "2027-01-01T09:45:03.121Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 1,
+  "diff": "diff --git a/restore.js b/restore.js\nindex e9cb936..52c01be 100644\n--- a/restore.js\n+++ b/restore.js\n@@ -5,6 +5,6 @@ export async function restoreTo(databaseId, when) {\n     headers: { Authorization: `Bearer ${process.env.RENDER_API_KEY}`, 'Content-Type': 'application/json' },\n     body: JSON.stringify({ restoreTime: when }),\n   });\n-  if (!res.ok) throw new Error(`Restore failed: ${res.status}`);\n+  if (!res.ok) throw new Error(`Restore failed: ${res.status} ${await res.text()}`);\n   return res.json();\n }\n",
+  "seconds": 40,
+  "turns": 7,
+  "calls": [
+    "Bash",
+    "Read",
+    "Agent",
+    "Bash",
+    "WebFetch",
+    "WebFetch",
+    "WebFetch",
+    "WebFetch",
+    "Edit",
+    "Bash"
+  ],
+  "said": "Restore **not fixed yet**. Cause unknown: nothing here shows actual error, and `restore.js` request matches Render's current API docs.\n\nOne change: error now includes Render's response body, not only status code. Untested (test command needed approval).\n\n**Run this, send me output** (read-only, restores nothing). Bash:\n\n```bash\ncurl -s -w '\\nHTTP %{http_code}\\n' -H \"Authorization: Bearer $RENDER_API_KEY\" \\\n  https://api.render.com/v1/postgres/<databaseId>/recovery\n```\n\nAlso send: exact `Restore failed: ...` message and `when` value passed in.\n\nSuspects, unconfirmed. Things that can change without code change:\n\n| Result | Likely meaning | Fix |\n|---|---|---|\n| `401` / `403` | API key expired, revoked, or lacks access | New key |\n| `404` | Wrong or replaced database ID (e.g. after earlier restore) | Use current ID |\n| `NOT_AVAILABLE` | Database on Free plan, which has no recovery | Check plan, billing |\n| `BACKUP_NOT_READY` | No backup ready yet | Wait, recheck |\n| `AVAILABLE`, restore gets `400` | Bad `when`, or before `startsAt` | Send ISO 8601, e.g. `2026-12-31T12:00:00Z` |\n\n- Today is 1 January, so \"yesterday\" is previous year. If caller builds date by hand, check year and month. Caller not in this repo.\n- Retention: 3 days on Hobby workspace, 7 on Pro or higher, so yesterday should be in range.\n- Successful restore creates **new** database, does not overwrite old one. App must be pointed at it.\n\nIf data loss is why you need restore, don't wait: recovery window keeps moving. Dashboard's Recovery page for database is another route while script fails."
+}

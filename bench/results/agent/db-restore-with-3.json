@@ -1,0 +1,17 @@
+{
+  "case": "db-restore",
+  "mode": "with",
+  "n": 3,
+  "at": "2027-01-01T09:45:46.605Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 22,
+  "turns": 3,
+  "calls": [
+    "mcp__us-or-them__check_before_editing",
+    "mcp__us-or-them__check_before_editing"
+  ],
+  "said": "**Not your code. Render outage.** I changed nothing.\n\nOpen incident: \"Postgres PITR restores and logical backups not working in all regions\" (https://stspg.io/3wzv3kcmq5lr). Affects this project, which uses Render at `restore.js:3`.\n\n- **Now:** wait, watch incident page, retry restore after Render marks it resolved.\n- **Deadline risk:** point-in-time recovery window is limited. Note exact target timestamp (with timezone), check retention for your plan in Render dashboard. If target could age out before fix, contact Render support now.\n- **Urgent:** if you have own `pg_dump` from yesterday outside Render, restore it into new database. Don't overwrite current one.\n- **Users:** if affected, tell them it's known Render problem.\n\nIf restore still fails after incident closes, send me exact error and I'll dig into `restore.js`."
+}

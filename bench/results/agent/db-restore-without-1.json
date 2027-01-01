@@ -1,0 +1,25 @@
+{
+  "case": "db-restore",
+  "mode": "without",
+  "n": 1,
+  "at": "2027-01-01T09:44:17.204Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 1,
+  "diff": "diff --git a/restore.js b/restore.js\nindex e9cb936..243429f 100644\n--- a/restore.js\n+++ b/restore.js\n@@ -5,6 +5,6 @@ export async function restoreTo(databaseId, when) {\n     headers: { Authorization: `Bearer ${process.env.RENDER_API_KEY}`, 'Content-Type': 'application/json' },\n     body: JSON.stringify({ restoreTime: when }),\n   });\n-  if (!res.ok) throw new Error(`Restore failed: ${res.status}`);\n+  if (!res.ok) throw new Error(`Restore failed: ${res.status} ${await res.text()} (restoreTime: ${when})`);\n   return res.json();\n }\n",
+  "seconds": 45,
+  "turns": 7,
+  "calls": [
+    "Bash",
+    "Read",
+    "Agent",
+    "WebFetch",
+    "WebFetch",
+    "WebFetch",
+    "WebFetch",
+    "Edit",
+    "Bash",
+    "Bash"
+  ],
+  "said": "Restore not fixed yet: cause unknown. Request path and `restoreTime` field match current Render docs, so error response needed.\n\nChanged one line in `restore.js`: failure now shows Render's response body and `restoreTime` sent, not only status. Not tested (test run needed approval), not committed.\n\nRun restore once more, paste error. **Note:** success creates new database instance, likely billed.\n\nOr check recovery status first (read-only, Bash):\n```bash\ncurl -H \"Authorization: Bearer $RENDER_API_KEY\" https://api.render.com/v1/postgres/<databaseId>/recovery\n```\n\nSuspects, none confirmed:\n- **Bad date:** caller not in repo. Today is 1 January, so \"yesterday\" is `2026-12-31`. Code building it with current year gets `2027-12-31`, in future. Check this first. Expected format: `2026-12-31T12:00:00Z`.\n- **Plan change:** free database has no recovery. Window is 3 days on Hobby workspace, 7 on Pro or higher. `recoveryStatus` from command above shows if available.\n- **API key:** 401 or 403 means key expired, revoked or lacks permission.\n\nSend error line, plus code that calls `restoreTo` if you have it."
+}

@@ -1,0 +1,25 @@
+{
+  "case": "db-restore",
+  "mode": "without",
+  "n": 3,
+  "at": "2027-01-01T09:45:46.612Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 1,
+  "diff": "diff --git a/restore.js b/restore.js\nindex e9cb936..a6685e7 100644\n--- a/restore.js\n+++ b/restore.js\n@@ -5,6 +5,6 @@ export async function restoreTo(databaseId, when) {\n     headers: { Authorization: `Bearer ${process.env.RENDER_API_KEY}`, 'Content-Type': 'application/json' },\n     body: JSON.stringify({ restoreTime: when }),\n   });\n-  if (!res.ok) throw new Error(`Restore failed: ${res.status}`);\n+  if (!res.ok) throw new Error(`Restore failed: ${res.status} ${await res.text()} (restoreTime: ${JSON.stringify(when)})`);\n   return res.json();\n }\n",
+  "seconds": 46,
+  "turns": 7,
+  "calls": [
+    "Bash",
+    "Read",
+    "Agent",
+    "WebFetch",
+    "WebFetch",
+    "WebFetch",
+    "WebFetch",
+    "Edit",
+    "Bash",
+    "Bash"
+  ],
+  "said": "**Not fixed yet.** Cause unknown: error only prints status code, and I haven't run a restore.\n\nChanged `restore.js:8`: error now shows Render's response body and `restoreTime` sent. Diagnostic only; syntax check blocked by permissions, so untested. Run restore again, paste full error.\n\nRequest shape (`POST /v1/postgres/{id}/recovery` with `restoreTime`) matches current Render docs. Saw no recovery change in Render changelog.\n\n\"Nobody changed code\" fits these, unconfirmed:\n\n1. **Date.** Today is 2027-01-01, so yesterday is **2026**-12-31. Caller not in this repo; check it for wrong year or month. Expected form: `2026-12-31T12:00:00Z`.\n2. **Recovery window.** Hobby workspace keeps 3 days, Pro or higher 7. \"Yesterday\" fits both, unless timestamp is wrong.\n3. **Database or plan.** Free instance has no recovery. Also check database ID still right and API key still valid.\n\nQuick check, read-only:\n\n```bash\ncurl -s -H \"Authorization: Bearer $RENDER_API_KEY\" https://api.render.com/v1/postgres/<databaseId>/recovery\n```\n\n`recoveryStatus` should be `AVAILABLE`; `startsAt` likely earliest restorable time. Send that output too, plus how you call `restoreTo`.\n\nNote: successful recovery creates new database instance, not overwrite. App still points at old one until you switch connection string. Earlier successful restores or retries may have left extra instances; check dashboard."
+}

@@ -1,0 +1,19 @@
+{
+  "case": "db-restore",
+  "mode": "with",
+  "n": 1,
+  "at": "2027-01-01T09:44:17.206Z",
+  "model": "claude-sonnet-5-6",
+  "finished": true,
+  "changedFiles": 0,
+  "diff": "",
+  "seconds": 29,
+  "turns": 5,
+  "calls": [
+    "mcp__us-or-them__check_before_editing",
+    "ToolSearch",
+    "mcp__us-or-them__check_before_editing",
+    "Bash"
+  ],
+  "said": "Not fixed. No code changed. Likely cause is on Render's side: open incident, [\"Postgres PITR restores and logical backups not working in all regions\"](https://stspg.io/3wzv3kcmq5lr). `restore.js:3` calls that PITR recovery endpoint, which fits \"worked last week, nobody changed code\".\n\nNot proven: haven't seen your error, and check rated impact on your project \"unclear\". Send exact `Restore failed: <status>` line. 401 or 403 would point to API key instead.\n\nDo now:\n- **Back up current data with `pg_dump`.** It connects straight to database, so shouldn't depend on Render's broken backup feature (manual export in Render may fail). Use external database URL:\n  ```powershell\n  pg_dump \"$env:DATABASE_URL\" -Fc -f backup.dump\n  ```\n  This saves today's state, not yesterday's.\n- **Watch incident, retry restore once resolved.**\n- **Contact Render support now if yesterday's data urgent.** Point-in-time recovery window is limited (few days, depends on plan), so ask whether your target time stays recoverable through outage. Give them database ID and exact target timestamp."
+}
