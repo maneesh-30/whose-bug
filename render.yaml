@@ -1,0 +1,16 @@
+# One-click hosting on Render. Keys are typed into Render's own page, never into this file.
+services:
+  - type: web
+    name: whose-bug
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node src/server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - { key: NODE_VERSION, value: "24" }
+      - { key: PRODUCK_API_KEY, sync: false }
+      - { key: GITHUB_APP_SLUG, sync: false }
+      - { key: GITHUB_CLIENT_ID, sync: false }
+      - { key: GITHUB_CLIENT_SECRET, sync: false }
+      - { key: CHECKS_PER_DAY, value: "60" }
