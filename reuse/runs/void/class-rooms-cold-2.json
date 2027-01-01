@@ -1,0 +1,18 @@
+{
+  "case": "class-rooms",
+  "mode": "cold",
+  "n": 2,
+  "at": "2027-01-01T09:33:10.313Z",
+  "model": "claude-sonnet-5-6",
+  "right": false,
+  "verdict": null,
+  "finished": false,
+  "seconds": 480,
+  "turns": null,
+  "toolCalls": 2,
+  "produckCalls": 0,
+  "loadedWorkflow": false,
+  "costUsd": null,
+  "session": null,
+  "answer": null
+}

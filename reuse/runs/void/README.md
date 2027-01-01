@@ -1,0 +1,1 @@
+These two runs are not counted. The internet connection dropped at about 15:04 IST: Claude Code logged repeated "no response" retries until the 8-minute limit, and run 2 never made a single tool call. Both were repeated as runs 3 and 4.
