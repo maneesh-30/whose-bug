@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.mjs",
     "test": "node --test test/*.test.mjs",
+    "site": "node site.mjs",
     "check": "node --env-file-if-exists=.env src/cli.mjs"
   }
 }

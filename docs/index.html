@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-alone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whose Bug? Find out if it's yours or theirs</title>
+<meta name="description" content="Something broke. Find out if it is your app, or a service it depends on.">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="mark.svg" alt="" width="28" height="28">Whose Bug?</a>
+  <div class="me" id="me" hidden><img id="avatar" alt="" width="28" height="28"><span id="login"></span><button class="quiet" id="logout">Sign out</button></div>
+</header>
+
+<main id="welcome" class="welcome" hidden>
+  <h1>Something broke. Is it <em class="us">us</em> or <em class="them">them</em>?</h1>
+  <p class="lead">Your app depends on other companies for voice, payments, login and more. Ask what went wrong, and hear whether it's your code or theirs, with proof.</p>
+  <div class="ways"><a class="button primary" href="https://github.com/maneesh-30/whose-bug">See it on GitHub</a><button id="see-example">See a recorded example</button></div>
+  <p class="small">You choose which repositories to share. Access is read only, and your code isn't stored or sent to other services.</p>
+  <p class="problem" id="problem" role="alert" hidden></p>
+</main>
+
+<main id="pick" class="pick" hidden>
+  <h1>Which app has the problem?</h1>
+  <div class="pick-tools"><label class="find"><span class="sr">Find a repository</span><input id="filter" type="search" placeholder="Find a repository" autocomplete="off"></label></div>
+  <p class="notice" id="private-note" hidden>Only public repositories are shown. To see private ones, press <strong>Choose what to share</strong> and allow access.</p>
+  <p class="status" id="repo-status" role="status">Loading your repositories…</p>
+  <ul id="repos" class="repos"></ul>
+</main>
+
+<main id="ask" class="ask" hidden>
+  <div class="crumb"><button class="quiet" id="back">← Back</button><strong id="repo-name"></strong></div>
+  <div class="notice" id="recorded" hidden><strong>This is a recording.</strong> <span id="recorded-when"></span> The checks were real, and the apps are small samples. <a href="https://github.com/maneesh-30/whose-bug#run-the-website">Run it yourself</a> to check your own app live.</div>
+  <form id="form" class="talk">
+    <button type="button" id="mic" class="mic" aria-pressed="false"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 0 0-7 0v5A3.5 3.5 0 0 0 12 15Zm6.5-3.5a6.5 6.5 0 0 1-13 0M12 18v3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sr">Ask by voice</span></button>
+    <div class="say"><label for="question">What broke?</label><div class="row"><input id="question" maxlength="400" autocomplete="off" placeholder="The voice stopped working"><button class="primary" id="send">Ask</button></div><p class="hint" id="hint" role="status">Press the microphone and speak, or type.</p></div>
+  </form>
+  <div class="ideas" id="examples" aria-label="Recorded examples" hidden></div>
+  <div class="ideas" id="ideas" aria-label="Examples"><button>The voice stopped working</button><button>Login is failing</button><button>Payments fail at checkout</button><button>Which services does this app use?</button></div>
+
+  <section id="answer" class="answer" hidden aria-live="polite">
+    <div class="scale" id="scale" aria-hidden="true"><span class="side us">Us</span><span class="track"><i id="needle"></i></span><span class="side them">Them</span></div>
+    <h2 id="title"></h2><p class="lead" id="said"></p>
+    <p class="next"><strong>Do this next</strong><span id="next"></span></p>
+    <div class="actions"><button id="play" hidden>Hear the answer</button><span class="small" id="when"></span></div>
+    <div id="swap" class="checked" hidden></div>
+    <div id="checked" class="checked"></div>
+  </section>
+  <section class="steps" id="steps-box" hidden>
+    <details open><summary>What it did, step by step</summary><ol id="steps"></ol></details>
+    <label class="switch" id="switch"><input type="checkbox" id="block"> Switch off the first page reader, to see it recover</label>
+  </section>
+</main>
+<noscript><p class="problem">This page needs JavaScript.</p></noscript>
+<script src="app.js" type="module"></script>
+</body>
+</html>

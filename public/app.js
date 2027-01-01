@@ -4,7 +4,10 @@ let repos = [], repo = null, answerId = null, audio = null, byVoice = false, run
 const show = (id) => { for (const v of ['welcome', 'pick', 'ask']) $(v).hidden = v !== id; window.scrollTo(0, 0); };
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
+// A copy of this page without a server (npm run site) can only play the recorded examples.
+const ALONE = 'alone' in document.documentElement.dataset;
 async function start() {
+  if (ALONE) return openExample();
   const me = await (await fetch('/api/me')).json();
   if (!me.user) {
     if (new URLSearchParams(location.search).has('example')) return openExample(); show('welcome');
@@ -103,7 +106,7 @@ function sample(c) { const s = el('span', `${c.file}, line ${c.line}`); s.append
 // The recorded examples: real checks saved earlier, so anyone can look without signing in. Nothing is checked while they play.
 let tape = null, reel = 0;
 async function openExample() {
-  const r = await fetch('/example.json'); if (!r.ok) throw new Error('no example'); tape = await r.json();
+  const r = await fetch('example.json'); if (!r.ok) throw new Error('no example'); tape = await r.json();
   $('examples').replaceChildren(...tape.items.map((x) => { const b = el('button', x.question); b.onclick = () => playTape(x, b); return b; }));
   $('form').hidden = $('ideas').hidden = $('switch').hidden = true; $('examples').hidden = $('recorded').hidden = false; show('ask'); await playTape(tape.items[0], $('examples').firstChild);
 }

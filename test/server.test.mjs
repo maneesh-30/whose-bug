@@ -37,3 +37,9 @@ test('server files cannot be fetched', async () => {
   for (const p of ['/.env', '/src/server.mjs', '/..%2f.env', '/package.json']) assert.equal((await fetch(at + p)).status, 404, p);
   const home = await fetch(at); assert.equal(home.status, 200); assert.match(home.headers.get('content-security-policy'), /default-src 'self'/);
 });
+
+test('the page without a server asks for nothing it cannot have, and is up to date', async () => {
+  const fs = await import('node:fs'), { page } = await import('../site.mjs'), read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const html = page(read('public/index.html')); assert.ok(!/(href|src)="\/(?!\/)/.test(html)); assert.ok(html.includes('data-alone'));
+  assert.equal(read('docs/index.html'), html); for (const f of ['app.js', 'style.css', 'example.json']) assert.ok(read(`docs/${f}`) === read(`public/${f}`), `${f} is old, run npm run site`);
+});
