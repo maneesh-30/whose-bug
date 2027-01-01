@@ -1,8 +1,10 @@
 // Services an app can depend on. `json` pages publish open incidents as data, `page` ones are read as text.
 // `brief` pages publish a one-line status, plus a long list of incidents that is only read when something is wrong.
+// `feed` pages publish open problems in their own format, which status.mjs turns into the common one.
+// `bare` addresses can hold a customer's own names, so only the company's part is kept.
 // pkg: package names. host: API addresses. env: setting names. id: the name used in code.
-const S = (id, name, status, groups, { pkg = [], host = [], env = [], page = false, brief = false } = {}) =>
-  ({ id, name, status, groups, pkg, host, env: env.length ? env : [id.toUpperCase().replace(/-/g, '_')], json: !page, brief });
+const S = (id, name, status, groups, { pkg = [], host = [], env = [], page = false, brief = false, feed = null, bare = false } = {}) =>
+  ({ id, name, status, groups, pkg, host, env: env.length ? env : [id.toUpperCase().replace(/-/g, '_')], json: !page, brief, feed, bare });
 
 export const SERVICES = [
   S('openai', 'OpenAI', 'https://status.openai.com', ['ai', 'voice'], { pkg: ['openai', '@ai-sdk/openai', 'langchain-openai', '@langchain/openai'], host: ['api.openai.com'], brief: true }),
@@ -34,7 +36,7 @@ export const SERVICES = [
   S('cloudinary', 'Cloudinary', 'https://status.cloudinary.com', ['files'], { pkg: ['cloudinary', 'next-cloudinary'], host: ['api.cloudinary.com', 'res.cloudinary.com'] }),
   S('mapbox', 'Mapbox', 'https://status.mapbox.com', ['map'], { pkg: ['mapbox-gl', '@mapbox/mapbox-sdk'], host: ['api.mapbox.com'] }),
   S('github', 'GitHub', 'https://www.githubstatus.com', ['repo', 'auth'], { pkg: ['@octokit/rest', 'octokit', '@octokit/app', 'PyGithub'], host: ['api.github.com', 'github.com/login/oauth'], env: ['GITHUB_TOKEN', 'GITHUB_APP', 'GITHUB_CLIENT', 'GITHUB_ID'] }),
-  S('slack', 'Slack', 'https://slack-status.com', ['chat'], { pkg: ['@slack/web-api', '@slack/bolt', 'slack-sdk', 'slack_sdk', 'slack-bolt'], host: ['slack.com/api', 'hooks.slack.com'], page: true }),
+  S('slack', 'Slack', 'https://slack-status.com', ['chat'], { pkg: ['@slack/web-api', '@slack/bolt', 'slack-sdk', 'slack_sdk', 'slack-bolt'], host: ['slack.com/api', 'hooks.slack.com'], feed: { kind: 'slack', url: 'https://slack-status.com/api/v2.0.0/current' } }),
   S('discord', 'Discord', 'https://discordstatus.com', ['chat'], { pkg: ['discord.js', 'discord.py'], host: ['discord.com/api'] }),
   S('notion', 'Notion', 'https://www.notion-status.com', ['docs'], { pkg: ['@notionhq/client', 'notion-client'], host: ['api.notion.com'], brief: true }),
   S('linear', 'Linear', 'https://linearstatus.com', ['docs'], { pkg: ['@linear/sdk'], host: ['api.linear.app'], brief: true }),
@@ -62,13 +64,22 @@ export const SERVICES = [
   S('flagsmith', 'Flagsmith', 'https://status.flagsmith.com', ['watch'], { pkg: ['@flagsmith/flagsmith', 'flagsmith', 'flagsmith-nodejs'], host: ['api.flagsmith.com'] }),
   S('digitalocean', 'DigitalOcean', 'https://status.digitalocean.com', ['host', 'files'], { host: ['api.digitalocean.com', 'digitaloceanspaces.com'] }),
   S('together', 'Together AI', 'https://status.together.ai', ['ai'], { pkg: ['together-ai', 'together', '@ai-sdk/togetherai'], host: ['api.together.xyz', 'api.together.ai'], page: true }),
-  S('perplexity', 'Perplexity', 'https://status.perplexity.com', ['ai', 'search'], { pkg: ['@ai-sdk/perplexity'], host: ['api.perplexity.ai'], page: true }),
+  S('perplexity', 'Perplexity', 'https://status.perplexity.com', ['ai', 'search'], { pkg: ['@ai-sdk/perplexity'], host: ['api.perplexity.ai'], brief: true }),
   S('neon', 'Neon', 'https://neonstatus.com', ['db'], { pkg: ['@neondatabase/serverless'], host: ['neon.tech'], page: true }),
+  S('aws', 'AWS', 'https://health.aws.amazon.com/health/status', ['files', 'db', 'host', 'jobs'], { pkg: ['aws-sdk', 'boto3', '@aws-sdk/client-s3', '@aws-sdk/s3-request-presigner', '@aws-sdk/client-dynamodb', '@aws-sdk/lib-dynamodb', '@aws-sdk/client-ses', '@aws-sdk/client-sqs', '@aws-sdk/client-sns', '@aws-sdk/client-lambda', '@aws-sdk/client-bedrock-runtime'], host: ['amazonaws.com'], bare: true, feed: { kind: 'aws', url: 'https://health.aws.amazon.com/public/currentevents' } }),
+  S('firebase', 'Firebase', 'https://status.firebase.google.com', ['auth', 'db', 'files', 'chat', 'host'], { pkg: ['firebase', 'firebase-admin', '@react-native-firebase/app'], host: ['firebaseio.com', 'fcm.googleapis.com', 'identitytoolkit.googleapis.com'], bare: true, feed: { kind: 'google', url: 'https://status.firebase.google.com/incidents.json' } }),
+  S('google-cloud', 'Google Cloud', 'https://status.cloud.google.com', ['files', 'db', 'host', 'jobs'], { pkg: ['@google-cloud/storage', '@google-cloud/firestore', '@google-cloud/pubsub', '@google-cloud/bigquery', '@google-cloud/tasks', 'google-cloud-storage', 'google-cloud-firestore', 'google-cloud-pubsub', 'google-cloud-bigquery'], host: ['storage.googleapis.com', 'pubsub.googleapis.com', 'bigquery.googleapis.com'], bare: true, feed: { kind: 'google', url: 'https://status.cloud.google.com/incidents.json' } }),
+  S('azure-openai', 'Azure OpenAI', 'https://azure.status.microsoft/en-us/status', ['ai'], { pkg: ['@azure/openai', '@ai-sdk/azure'], host: ['openai.azure.com'], bare: true, feed: { kind: 'azure', url: 'https://rssfeed.azure.status.microsoft/en-us/status/feed/' } }),
+  S('auth0', 'Auth0', 'https://status.auth0.com', ['auth'], { pkg: ['auth0', 'auth0-js', '@auth0/auth0-react', '@auth0/auth0-spa-js', '@auth0/nextjs-auth0', 'express-openid-connect'], host: ['auth0.com'], bare: true, feed: { kind: 'auth0', url: 'https://status.auth0.com' } }),
 ];
 
-/** Common services we can recognise but not check yet. Naming them is better than staying silent. */
-export const SEEN = [['Google Gemini', /@google\/(genai|generative-ai)|google-generativeai|GEMINI_API_KEY|generativelanguage\.googleapis\.com/], ['AWS', /@aws-sdk\/|\bboto3\b|AWS_SECRET_ACCESS_KEY/], ['Azure OpenAI', /@azure\/openai|AZURE_OPENAI/], ['Firebase', /["']firebase(-admin)?["'/]|firebase_admin/],
-  ['Auth0', /@auth0\/|AUTH0_/], ['Hugging Face', /@huggingface\/inference|huggingface_hub|api-inference\.huggingface\.co/], ['Replicate', /["']replicate["']|REPLICATE_API/], ['Cartesia', /cartesia/i], ['PayPal', /@paypal\/|PAYPAL_/], ['Braintrust', /["']braintrust["']|BRAINTRUST_API/], ['Google Maps', /@googlemaps\/|maps\.googleapis\.com/], ['OpenWeather', /api\.openweathermap\.org/]];
+/** Common services we can recognise but not check yet, and the kind of job each does. Naming them is better than staying silent. */
+export const SEEN = [
+  ['Google Gemini', /@google\/(genai|generative-ai)|google-generativeai|GEMINI_API_KEY|generativelanguage\.googleapis\.com/, ['ai']],
+  ['Hugging Face', /@huggingface\/inference|huggingface_hub|api-inference\.huggingface\.co/, ['ai']], ['Replicate', /["']replicate["']|REPLICATE_API/, ['ai', 'files']],
+  ['Cartesia', /cartesia/i, ['voice']], ['PayPal', /@paypal\/|PAYPAL_/, ['pay']], ['Braintrust', /["']braintrust["']|BRAINTRUST_API/, ['watch']],
+  ['Google Maps', /@googlemaps\/|maps\.googleapis\.com/, ['map']], ['OpenWeather', /api\.openweathermap\.org/, []],
+];
 
 // Everyday words people use, and the kind of service each points to.
 export const WORDS = {
