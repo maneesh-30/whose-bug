@@ -9,11 +9,13 @@ Whose Bug? reads your repository, works out which outside services it uses and f
 - **On the website:** sign in with GitHub, choose a repository, and say what broke. It answers out loud.
 - **For coding agents:** a tool that Claude Code calls *before* it edits anything. It says STOP, GO or ASK.
 
-**Look without signing in:** open the site and press **See a recorded example**, or add `?example` to the address. They are real checks of small sample apps, and the page says when they were made.
+**Look without signing in:** start the site (see below) and press **See a recorded example**, or add `?example` to the address. They are real checks of small sample apps, and the page says when they were made.
 
 ## What makes it different
 
 A status page says *"Deepgram has an incident"*. That isn't an answer. On 1 January 2027 Deepgram had an open incident in its **Voice Agent** product. An app that only uses Deepgram to read text aloud was not affected, so the answer was **us**, and it pointed to the line to look at.
+
+Tools such as [OutageDeck](https://github.com/outagedeck/mcp) already let an agent ask whether a provider is down. We start from your code and work out whether that incident affects you.
 
 1. **It knows how you use a service**, not only that you use it: `/v1/speak` is not `/v1/agent`.
 2. **It doesn't wait to be asked.** Opening a repository checks every service it uses.
@@ -115,11 +117,22 @@ Each run is a file in `reuse/runs/`, and `node reuse/table.mjs` rebuilds the tab
 
 ## Use it with Claude Code
 
+You need Node 22 or newer and a Produck key. Install it inside Claude Code:
+
 ```
-claude mcp add whose-bug --env PRODUCK_API_KEY=your-key -- node /path/to/whose-bug/src/mcp.mjs
+/plugin install whose-bug --marketplace maneesh-30/whose-bug
+/plugin configure whose-bug@whose-bug
 ```
 
-Then say, for example, *"Restoring our database fails. Fix it."* The agent gets two tools. Both only read.
+The second line saves your Produck key. Restart Claude Code, then type this in any project:
+
+```
+/whose-bug:check restoring our database fails
+```
+
+It answers *your app*, *their outage* or *can't tell yet*, with the proof. The command never edits a file. You don't have to type it, either: when you say *"Restoring our database fails. Fix it."*, the agent can call the same check by itself.
+
+It gets two tools. Both only read.
 
 - `check_before_editing` says **STOP** (an outage, leave the code alone), **GO** (look in the code, and where) or **ASK** (not enough proof).
 - `find_replacement` finds another service for the same job and lists the lines to change.
@@ -134,6 +147,8 @@ npm start                 # http://localhost:4321
 ```
 
 The first time, press **Sign in with GitHub**. The page helps you create a GitHub app that can only read, and saves its keys in `.env` on your computer. `render.yaml` is there if you want to host it. `npm run site` makes a copy of the recorded examples in `docs/` that needs no server.
+
+To add only the agent tools, without the plugin: `claude mcp add whose-bug --env PRODUCK_API_KEY=your-key -- node /path/to/whose-bug/src/mcp.mjs`.
 
 Other commands: `npm test`, and `npm run check -- owner/repo "what broke"`. A folder on your computer works in place of `owner/repo`.
 
