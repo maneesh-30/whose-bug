@@ -40,14 +40,22 @@ const topics = (text, groups) => ABOUT.filter(([g, re]) => groups.includes(g) &&
 /** Is this service's problem about the thing the person asked about? An outage in chat replies does not explain a broken payment page. */
 export function aboutIt(s, q) {
   if (!q || q.named?.some((n) => n.id === s.id)) return true;
-  if (q.guessed) return false;
+  if (q.guessed || (q.groups && !s.groups.some((g) => q.groups.includes(g)))) return false;
   if (s.groups.length < 2) return true;
   const inc = topics([s.incident?.title, ...(s.incident?.parts ?? [])].join('. '), s.groups), mine = inc.length ? inc : topics((s.facts ?? []).join('. '), s.groups);
   return !mine.length || mine.some((g) => q.groups.includes(g));
 }
 
+/** "Login works but payments fail" is about payments. The part that is said to be fine is left out. */
+export function complaint(question) {
+  const parts = question.split(/\b(?:but|however|though|although|while|yet)\b|[,;]|\.(?=\s)/i).map((p) => p.trim()).filter(Boolean);
+  const fine = (p) => /\b(works?|working|(is|are|looks?|seems?) (still |all )?(fine|ok|okay|good|normal|up))\b/i.test(p) && !/\b(not|never|no longer|stopped|stops|only|sometimes|slowly|cannot|nothing|nobody|isn't|doesn't|don't|aren't|won't|can't|until|used to)\b/i.test(p);
+  const bad = parts.filter((p) => !fine(p)); return bad.length && bad.length < parts.length ? bad.join('. ') : question;
+}
+
 /** Which of the app's services could this question be about? */
-export function relevant(question, services) {
+export function relevant(asked, services) {
+  const question = complaint(asked);
   const named = services.filter((s) => isNamed(s.name, question));
   const groups = Object.keys(WORDS).filter((g) => WORDS[g].test(question));
   const byWord = services.filter((s) => s.groups.some((g) => groups.includes(g)));
@@ -108,7 +116,7 @@ export async function readAnswer(produck, route, query) {
 }
 
 // Words too general to prove that an app is inside a limit.
-const PLAIN_WORDS = new Set('the and for from with api apis service services users customers requests some subset only default managed provider providers model models region regions network networks your our app apps calls uses sends gets reads'.split(' '));
+const PLAIN_WORDS = new Set('claude gpt openai anthropic chat text speech voice message messages payment payments email emails database storage data the and for from with api apis service services users customers requests some subset only default managed provider providers model models region regions network networks your our app apps calls uses sends gets reads'.split(' '));
 const shares = (limit, facts) => { const f = facts.join(' ').toLowerCase(); return (limit.toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g) ?? []).some((w) => !PLAIN_WORDS.has(w) && f.includes(w)); };
 
 /** The rules that have the last word over the AI's reading. */
@@ -141,12 +149,15 @@ export function decide({ rel, guessed, blind = [], q = null }) {
   const all = rel.filter((s) => s.affects === 'yes'), hit = all.filter((s) => aboutIt(s, q));
   if (hit.length) return { verdict: 'them', hit };
   if (all.length) return { verdict: 'unsure', unsure: all, aside: all };
+  // Services that don't fit the question are looked at too, but only a real outage there changes the answer.
+  rel = rel.filter((s) => !s.side);
   const unsure = rel.filter((s) => s.affects === 'unclear' || s.answers?.ok === false || ['unknown', 'unread'].includes(s.live.state));
   if (!rel.length || unsure.length) return { verdict: 'unsure', unsure };
   return { verdict: guessed || blind.length ? 'unsure' : 'us', unsure: [] };
 }
 
 function wording(d, rel, guessed, question = '', blind = []) {
+  const near = rel.filter((s) => s.side && s.affects === 'unclear'); rel = rel.filter((s) => !s.side);
   const cleared = rel.filter((s) => s.affects === 'no'), ok = rel.filter((s) => s.live.state === 'ok');
   const clearedText = cleared.map((s) => `${s.name} has an open problem, but it doesn't match how your app uses it.`).join(' ');
   const look = rel.find((s) => s.proof[0]?.kind === 'code') ?? rel[0];
@@ -155,8 +166,9 @@ function wording(d, rel, guessed, question = '', blind = []) {
     return { title: `It looks like ${list(d.hit.map((x) => x.name))}, not you`, say: `It looks like the problem is ${list(d.hit.map((x) => x.name))}, not your app. ${s.reading.why}`, next: `Don't change working code yet. Follow the incident on ${s.name}'s status page, and tell your users it's a known problem there.` };
   }
   if (d.verdict === 'us') {
+    const nearText = near.length ? `${list(near.map((s) => s.name))} ${near.length > 1 ? 'have open problems' : 'has an open problem'} too, which might matter if this part uses ${near.length > 1 ? 'them' : 'it'}.` : '';
     const okText = ok.length ? `${list(ok.map((s) => s.name))} ${ok.length > 1 ? 'report' : 'reports'} no open problems.` : '';
-    return { title: "It's probably on your side", say: `It's probably on your side. ${clearedText} ${okText}`.replace(/\s+/g, ' ').trim(), next: look?.proof[0] ? `Start where your app uses ${look.name}: ${where(startAt(look.proof, question))}. Check that its key is set and still valid.` : 'Check your latest code change and your keys.' };
+    return { title: "It's probably on your side", say: `It's probably on your side. ${clearedText} ${okText} ${nearText}`.replace(/\s+/g, ' ').trim(), next: look?.proof[0] ? `Start where your app uses ${look.name}: ${where(startAt(look.proof, question))}. Check that its key is set and still valid.` : 'Check your latest code change and your keys.' };
   }
   const names = list((d.unsure ?? []).map((s) => s.name));
   if (d.aside) return { title: `${names} ${d.aside.length > 1 ? 'have problems' : 'has a problem'}, but is it this one?`, say: `I can't tell yet. ${d.aside[0].name} has an open problem that hits this app: "${d.aside[0].incident?.title}". ${guessed ? "But you didn't say which part broke." : "But it doesn't look like the thing you asked about."}`, next: guessed ? 'Say which part broke, such as voice, login or payments.' : `If the broken part needs ${d.aside[0].name}, wait for them. If it doesn't, look in your own code.` };
@@ -199,8 +211,10 @@ export async function check({ produck, repo, files, known, probe = reach, questi
     return { ...base, verdict: 'info', title: all.length ? `${all.length} outside services found` : 'No known services found', say: text, next: all.length ? 'Ask about a problem, such as "login stopped working".' : `This tool knows ${SERVICES.length} common services. Yours may use others.`, checked: [] };
   }
   const order = { code: 0, installed: 1, setting: 2 };
+  // A broken payment page can also be a broken database, so the other services in the code are looked at as well.
+  const side = auto || q.wantsSwap || q.guessed ? [] : all.filter((s) => s.used === 'code' && !q.services.includes(s)).slice(0, Math.max(0, MAX_CHECKED - q.services.length)).map((s) => ({ ...s, side: true }));
   const picked = auto || q.wantsSwap ? [...all].sort((a, b) => order[a.used] - order[b.used]).slice(0, MAX_HEALTH) : (q.guessed ? all.filter((s) => s.used === 'code') : q.services).slice(0, MAX_CHECKED);
-  say({ kind: 'pick', text: q.wantsSwap && !auto ? `Looking for another service to use instead of ${q.named[0]?.name ?? 'one of yours'}` : auto ? `Checking ${picked.length} services without waiting for a question` : q.guessed ? 'The question names no clear part, so all services used in code are checked' : `Could be involved: ${list(picked.map((s) => s.name))}` });
+  say({ kind: 'pick', text: q.wantsSwap && !auto ? `Looking for another service to use instead of ${q.named[0]?.name ?? 'one of yours'}` : auto ? `Checking ${picked.length} services without waiting for a question` : q.guessed ? 'The question names no clear part, so all services used in code are checked' : `Could be involved: ${list(picked.map((s) => s.name))}${side.length ? `. Also looking at ${list(side.map((s) => s.name))}` : ''}` });
 
   const reader = () => find(produck, 'read').catch((e) => { say({ kind: 'fail', text: `Produck could not offer a page reader (${e.message})` }); return { routes: [], down: true }; });
   if (q.wantsSwap && !auto) {
@@ -212,7 +226,7 @@ export async function check({ produck, repo, files, known, probe = reach, questi
   const found = await reader();
   if (!found.down && !found.routes.some((r) => READS.test(r))) { found.routes = [...USUAL.read, ...found.routes]; say({ kind: 'retry', text: "Produck's search left out its page readers, so the usual ones are used" }); }
   say({ kind: 'discover', text: `Produck offered ${found.routes.length} ways to read a web page${found.saved ? ' (saved)' : ''}`, routes: found.routes.slice(0, 5) });
-  const rel = await few(picked, async (s) => {
+  const rel = await few([...picked, ...side], async (s) => {
     const [live, answers] = await Promise.all([readStatus(produck, s, found.routes, { block, say }), probe(s.id)]);
     if (answers && !answers.ok) say({ kind: 'warn', text: `${s.name}: its API did not answer us twice${answers.code ? ` (error ${answers.code})` : ''}`, route: 'direct', service: s.id });
     return { ...s, live, answers };

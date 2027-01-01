@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseReading, decide, relevant, incidentQuestion, check, health } from '../src/engine.mjs';
 import { findServices } from '../src/scan.mjs';
 import { parseIncidents, parseCut, parsePage, usable, readStatus, shrink } from '../src/status.mjs';
-import { forEveryone, elsewhere, isNamed, aboutIt, settle } from '../src/engine.mjs';
+import { forEveryone, elsewhere, isNamed, complaint, settle } from '../src/engine.mjs';
 import { seenOnly } from '../src/scan.mjs';
 import { startAt } from '../src/engine.mjs';
 import { reach, addressOf } from '../src/reach.mjs';
@@ -238,4 +238,21 @@ test('the form the AI fills in is turned into a verdict by rules', () => {
 test('a limit the code says nothing about turns "yes" into "can\'t tell"', () => {
   const go = (limit, facts) => settle(parseReading(`BROKEN: x. MATCH: SAME. LIMIT: ${limit}. WHO: INSIDE. WHY: It is.`), { name: 'X', facts }, { title: 't', text: '' }).affects;
   assert.equal(go('C-Spire in the United States', ['sends text messages (SMS)']), 'unclear'); assert.equal(go('Swish', ['takes Swish payments']), 'yes'); assert.equal(go('none', ['sends emails']), 'yes'); assert.equal(go('all regions', ['sends emails']), 'yes');
+});
+
+test('a broken database elsewhere in the app stops a payment question from ending in "your side"', async () => {
+  const services = [{ ...svc('stripe'), name: 'Stripe', groups: ['pay'] }, { ...svc('supabase'), name: 'Supabase', groups: ['db', 'auth', 'files'], facts: ['reads and saves data in its Supabase database'] }];
+  const run = (question, ai = 'MATCH: SAME. LIMIT: none. WHO: EVERYONE. WHY: The database is down.') => check({ produck: fake({ 'status.stripe': feed(), 'status.supabase': feed(open1) }, ai), repo: 'a/b', known: { count: 1, services }, probe: async () => null, question });
+  const r = await run('Payments fail at checkout'); assert.equal(r.verdict, 'unsure'); assert.match(r.title, /Supabase has a problem/);
+  assert.equal((await run('Payments fail at checkout', 'MATCH: DIFFERENT. LIMIT: none. WHO: EVERYONE. WHY: Other part.')).verdict, 'us');
+  assert.equal((await run('The database is down')).verdict, 'them');
+});
+test('the part that is said to be fine is not blamed', () => {
+  const all = [{ id: 's', name: 'Stripe', groups: ['pay'] }, { id: 'r', name: 'Resend', groups: ['email'] }, { id: 'c', name: 'Clerk', groups: ['auth'] }], ids = (q) => relevant(q, all).services.map((x) => x.id);
+  assert.deepEqual(ids('Stripe is fine but emails are not arriving'), ['r']); assert.deepEqual(ids('Login works but payments fail'), ['s']); assert.deepEqual(ids('Login is not working, payments fail'), ['s', 'c']);
+  assert.equal(complaint('Payments stopped working'), 'Payments stopped working');
+});
+test('the model in use, Go packages and hosting files are found', () => {
+  const [a] = findServices([{ path: 'a.py', text: 'import anthropic\nm = client.messages.create(\n  model="claude-sonnet-4-5",\n)' }]); assert.match(a.facts[0], /model claude-sonnet-4-5/);
+  const found = findServices([{ path: 'go.mod', text: 'require github.com/stripe/stripe-go/v76 v76.0.0' }, { path: 'vercel.json', text: '{}' }]); assert.deepEqual(found.map((s) => s.id).sort(), ['stripe', 'vercel']);
 });

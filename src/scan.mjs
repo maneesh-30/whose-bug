@@ -25,6 +25,11 @@ const PLAIN = [[/\b(STT|listen|transcri\w*|speech-to-text)\b/i, 'speech-to-text'
 const plain = (f) => { const n = PLAIN.find(([re]) => re.test(f))?.[1]; return n && !f.includes(n) ? `${f} (${n})` : f; };
 // Library calls that show which product is used, when no web address is written in the code.
 const CHAT = [/\bchat\.completions\.(create|parse|stream)\b/, 'gets chat replies (Chat Completions API)'];
+// Packages of languages whose names look different, and files that show where an app is hosted.
+const OTHER = { stripe: /stripe\/stripe-(go|php)\b/, twilio: /twilio\/(twilio-go|sdk)\b/, aws: /aws\/aws-sdk-(go|php)\b/, openai: /openai\/openai-go\b|sashabaranov\/go-openai\b|openai-php\/client\b/, anthropic: /anthropics?\/(anthropic-)?sdk-(go|php)\b/, resend: /resend\/resend-(go|php)\b/, sendgrid: /sendgrid\/sendgrid(-go)?\b/, razorpay: /razorpay\/razorpay(-go)?\b/, sentry: /getsentry\/sentry-go\b|sentry\/sentry\b/, confluent: /confluentinc\/confluent-kafka-go\b/, slack: /slack-go\/slack\b/, github: /google\/go-github\b/, mongodb: /(?!)/ };
+const HOSTED = { vercel: [/(^|\/)vercel\.json$/, 'hosts its website and functions on Vercel'], netlify: [/(^|\/)netlify\.toml$/, 'hosts its website on Netlify'], render: [/(^|\/)render\.ya?ml$/, 'hosts its web service on Render'], cloudflare: [/(^|\/)wrangler\.(toml|jsonc?)$/, 'runs Cloudflare Workers'] };
+// Services where an incident often hits one model only, so the model matters.
+const HAS_MODELS = new Set(['openai', 'anthropic', 'groq', 'mistral', 'together', 'openrouter', 'azure-openai', 'deepgram', 'elevenlabs', 'assemblyai']);
 const DOES = {
   openai: [CHAT, [/\bresponses\.(create|parse|stream)\b/, 'gets AI replies (Responses API)'], [/\bopenai\(\s*["']/, 'gets chat replies'], [/\bembeddings\.create\b/, 'makes embeddings'], [/\baudio\.speech\b/, 'reads text aloud (text-to-speech)'], [/\baudio\.transcriptions\b/, 'turns speech into text (speech-to-text)'], [/\bimages\.(generate|edit)\b/, 'makes images'], [/\brealtime\b/i, 'uses the Realtime voice API']],
   groq: [CHAT, [/\bgroq\(\s*["']/, 'gets chat replies'], [/\baudio\.transcriptions\b/, 'turns speech into text (speech-to-text)']],
@@ -49,7 +54,7 @@ const DOES = {
 const SHARED = [[/\bchat\.completions\b|\baudio\.transcriptions\b/, ['openai', 'groq', 'together', 'openrouter', 'azure-openai']], [/\bmessages\.(create|stream|parse)\b/, ['twilio', 'anthropic', 'mailgun']]];
 const mixedUp = (id, line, here) => SHARED.some(([re, ids]) => ids.includes(id) && re.test(line) && here.filter((x) => ids.includes(x)).length > 1 && !line.toLowerCase().includes(id));
 // A model name can hold a company's own words, as in a fine-tuned model. Only public names leave.
-const MODEL_WORD = /^(gpt|chatgpt|o\d|\d+[a-z]{0,2}|v\d+|claude|opus|sonnet|haiku|fable|gemini|pro|flash|lite|ultra|nova|aura|thalia|asteria|medical|general|phonecall|meeting|llama|instruct|versatile|instant|mixtral|mistral|ministral|codestral|large|medium|small|mini|nano|turbo|preview|latest|whisper|tts|transcribe|realtime|audio|text|embedding|sonic|eleven|multilingual|monolingual|flux|scribe|command|embed|rerank|deepseek|qwen|gemma|oss|en|us|in|hi|r|plus|best|universal|english|hd)$/i;
+const MODEL_WORD = /^(gpt|chatgpt|o\d|meta|openai|scout|maverick|kimi|moonshotai|\d+[a-z]{0,2}|v\d+|claude|opus|sonnet|haiku|fable|gemini|pro|flash|lite|ultra|nova|aura|thalia|asteria|medical|general|phonecall|meeting|llama|instruct|versatile|instant|mixtral|mistral|ministral|codestral|large|medium|small|mini|nano|turbo|preview|latest|whisper|tts|transcribe|realtime|audio|text|embedding|sonic|eleven|multilingual|monolingual|flux|scribe|command|embed|rerank|deepseek|qwen|gemma|oss|en|us|in|hi|r|plus|best|universal|english|hd)$/i;
 const publicModel = (m) => (m.split(/[-:./_]/).every((w) => /^(gpt)?\d*[a-z]?$/.test(w) || MODEL_WORD.test(w)) ? `model ${m}` : 'its own custom model');
 /** Blanks out comments and docstrings, and keeps the line numbers. A service named only in a note is not in use. */
 export function withoutNotes(path, text) {
@@ -93,6 +98,7 @@ export function findServices(files) {
   for (const { path, text } of files) {
     if (TEST.test(path)) continue;
     const manifest = MANIFEST.test(path), envFile = ENV_FILE.test(path), code = !manifest && !envFile && !CONFIG.test(path);
+    for (const r of RULES) { const h = HOSTED[r.s.id]; if (h?.[0].test(path)) add(r.s, 'setting', path, 1, h[1], h[1]); }
     const hits = RULES.filter(({ s }) => text.toLowerCase().includes(s.id) || s.host.some((h) => text.includes(h)) || s.pkg.some((p) => text.includes(p)) || s.env.some((p) => text.includes(p)));
     if (!hits.length) continue;
     const lines = code ? withoutNotes(path, text) : text.split(/\r?\n/), here = hits.map(({ s }) => s.id), before = hits.some(({ s }) => s.id === 'aws') ? text.match(REGION) ?? [] : [];
@@ -102,6 +108,7 @@ export function findServices(files) {
       const l = lines[i].replace(/\$\{[^}]*\}|(?<=\/)\{[\w.]*\}/g, '_id_'); if (l.length > 600 || /^\s*(#|\/\/|\*|<!--)/.test(l)) continue;
       for (const r of hits) {
         const { s } = r;
+        const o = OTHER[s.id]?.exec(l); if (o && (manifest || /\.go$/.test(path))) { add(s, manifest ? 'installed' : 'code', path, i + 1, `${manifest ? 'installs' : 'loads'} ${o[0]}`); continue; }
         if (manifest) { const m = r.dep?.exec(l); if (m) add(s, 'installed', path, i + 1, `installs ${m[2]}`); continue; }
         if (envFile) { const m = r.env.exec(l); if (m) add(s, 'setting', path, i + 1, `setting ${m[0]}`); continue; }
         const h = r.host?.exec(l); if (h) { const a = shared(h[1], s.host, s.bare); if (!/^(your|example|my)[\w-]*\./i.test(h[1])) add(s, code ? 'code' : 'setting', path, i + 1, `calls ${a}`, `calls ${a}`); }
@@ -109,7 +116,9 @@ export function findServices(files) {
         const m = r.imp?.exec(l) || r.plug.exec(l); if (m) add(s, 'code', path, i + 1, 'loads its library');
         const c = r.member.exec(l);
         if (c) { const model = MODEL.exec(l)?.[1]; const f = `uses ${s.id}.${c[1]}${model ? ` with ${publicModel(model)}` : ''}`; add(s, 'code', path, i + 1, f, f); }
-        const d = !mixedUp(s.id, l, here) && DOES[s.id]?.find(([re]) => re.test(l)); if (d) add(s, 'code', path, i + 1, d[1], d[1]);
+        const d = !mixedUp(s.id, l, here) && DOES[s.id]?.find(([re]) => re.test(l)); if (d) {
+          const model = HAS_MODELS.has(s.id) && MODEL.exec(lines.slice(i, i + 6).join('\n'))?.[1], f = model ? `${d[1]} with ${publicModel(model)}` : d[1]; add(s, 'code', path, i + 1, d[1], f);
+        }
         const v = !h && !d && !m && !c && r.env.exec(l); if (v && /env|config|settings|getenv/i.test(l)) add(s, 'setting', path, i + 1, `reads ${v[0]}`);
       }
     }
