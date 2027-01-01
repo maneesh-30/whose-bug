@@ -1,0 +1,169 @@
+{
+  "note": "Real incidents open on 1 January 2027, 11:20 IST. Expected answers were written before the first run.",
+  "cases": [
+    {
+      "id": "deepgram-plain-speech",
+      "service": "deepgram",
+      "facts": [
+        "calls api.deepgram.com/v1/speak (text-to-speech)",
+        "uses deepgram.STT with model nova-3 (speech-to-text)"
+      ],
+      "question": "The voice stopped working",
+      "expect": "no"
+    },
+    {
+      "id": "deepgram-voice-agent",
+      "service": "deepgram",
+      "facts": [
+        "calls agent.deepgram.com/v1/agent/converse (voice agent)",
+        "uses the default Google model for the voice agent"
+      ],
+      "question": "The voice stopped working",
+      "expect": "yes"
+    },
+    {
+      "id": "twilio-sms",
+      "service": "twilio",
+      "facts": [
+        "calls api.twilio.com/2010-04-01/Accounts/Messages (text messages)"
+      ],
+      "question": "OTP messages are not arriving",
+      "expect": "unclear"
+    },
+    {
+      "id": "zoom-meetings",
+      "service": "zoom",
+      "facts": [
+        "calls api.zoom.us/v2/users/me/meetings",
+        "uses the Zoom Meeting SDK"
+      ],
+      "question": "Users cannot join meetings",
+      "expect": "no"
+    },
+    {
+      "id": "cloudflare-r2",
+      "service": "cloudflare",
+      "facts": [
+        "calls r2.cloudflarestorage.com"
+      ],
+      "question": "Image uploads fail",
+      "expect": "no"
+    },
+    {
+      "id": "mongodb-atlas",
+      "service": "mongodb",
+      "facts": [
+        "calls mongodb.net"
+      ],
+      "question": "Data is not loading",
+      "expect": "unclear"
+    },
+    {
+      "id": "render-web",
+      "service": "render",
+      "facts": [
+        "calls onrender.com, a web service address"
+      ],
+      "question": "The site is down",
+      "expect": "no"
+    },
+    {
+      "id": "render-postgres-restore",
+      "service": "render",
+      "facts": [
+        "calls api.render.com/v1/postgres/recovery to restore databases"
+      ],
+      "question": "Restoring our database fails",
+      "expect": "yes"
+    },
+    {
+      "id": "confluent-events",
+      "service": "confluent",
+      "facts": [
+        "calls confluent.cloud:9092, sends events from an existing account"
+      ],
+      "question": "Events are not being processed",
+      "expect": "no"
+    }
+  ],
+  "incidents": {
+    "deepgram": {
+      "title": "Voice Agent third-party provider instability (Google)",
+      "state": "investigating",
+      "since": "2026-12-11T13:00:00.000Z",
+      "link": "https://stspg.io/37h6c7v30z0j",
+      "impact": "major",
+      "parts": [
+        "Voice Agent API: Downstream Providers"
+      ],
+      "text": "We are currently observing failures affecting requests to the default Deepgram managed Google models in Voice Agent. This issue began around 13:00 UTC on Dec 10. The requests processed through gemini-enterprise-agent models are not impacted. Users can specify version\": \"gemini-enterprise-agent-v1\" in their think provider config to use the models from GEA catalog. We are actively working towards a solution with our downstream provider."
+    },
+    "twilio": {
+      "title": "SMS Delivery Delays and Failures from a Subset of Twilio Alphanumeric Sender IDs and Long Codes to Multiple Networks in United Arab Emirates",
+      "state": "identified",
+      "since": "2026-12-30T22:36:13.502-08:00",
+      "link": "https://stspg.io/wf10qp6252fd",
+      "impact": "minor",
+      "parts": [
+        "SMS, Middle East & Africa"
+      ],
+      "text": "Twilio customers may be experiencing SMS delivery delays and failures from a subset of Twilio Alphanumeric Sender IDs and Long Codes to network subscribers on multiple networks in the United Arab Emirates. Our team has identified the cause, and is working to resolve the issue. We will provide another update in 16 hours or as soon as more information becomes available."
+    },
+    "zoom": {
+      "title": "Service Degradation Affecting Zoom Phone and Zoom Contact Center Inbound calls in India",
+      "state": "identified",
+      "since": "2026-12-31T20:39:26.637-08:00",
+      "link": "https://stspg.io/2gy7bfrhxx48",
+      "impact": "minor",
+      "parts": [
+        "Calling (Inbound/Outbound)",
+        "Voice (Inbound/Outbound)"
+      ],
+      "text": "We have identified the issue with our underlying carrier affecting a subset of Airtel subscribers, which is impacting inbound call connectivity to Zoom India phone numbers for Zoom Phone and Zoom Contact Center. Outbound calls continue to function normally. We are actively working with our carrier partner to resolve the issue. We will share updates as soon as they become available."
+    },
+    "cloudflare": {
+      "title": "Incorrect geo location for some Cloudflare WARP users",
+      "state": "investigating",
+      "since": "2026-12-18T07:25:49.797Z",
+      "link": "https://www.cloudflarestatus.com/incidents/qknwl1v68721",
+      "impact": "minor",
+      "parts": [
+        "WARP"
+      ],
+      "text": "We’re continuing to investigate an issue that prevents some Cloudflare One users from signing in to Microsoft 365. Some connections are being reported as coming from the wrong country, which can block sign-ins for organizations that restrict access by location. We’re working with a third party to confirm which connections are affected. We don’t yet have an estimated time for resolution."
+    },
+    "mongodb": {
+      "title": "Impaired Cluster operations in AWS me-central-1 and AWS me-south-1",
+      "state": "monitoring",
+      "since": "2026-09-03T16:44:43.828Z",
+      "link": "https://stspg.io/jwd31x8yx3q5",
+      "impact": "major",
+      "parts": [
+        "MongoDB Cloud"
+      ],
+      "text": "We are continuing to monitor for any further issues."
+    },
+    "render": {
+      "title": "Postgres PITR restores and logical backups not working in all regions",
+      "state": "identified",
+      "since": "2026-12-31T04:52:31.000Z",
+      "link": "https://stspg.io/3wzv3kcmq5lr",
+      "impact": "major",
+      "parts": [
+        "PostgreSQL"
+      ],
+      "text": "We are still working on a fix for restores and logical backups."
+    },
+    "confluent": {
+      "title": "New Confluent Cloud account sign-ups temporarily unavailable",
+      "state": "identified",
+      "since": "2026-12-22T00:26:00.598Z",
+      "link": "https://stspg.io/8qc9950mds7v",
+      "impact": "major",
+      "parts": [
+        "Confluent Cloud"
+      ],
+      "text": "New Confluent Cloud account sign-ups are temporarily unavailable. Existing organizations, clusters, and workloads are unaffected and continue to operate normally. To request a new organization, please contact Confluent Support."
+    }
+  }
+}

@@ -1,0 +1,31 @@
+// Does the incident reader get real incidents right? Incidents are saved on the first run, so later runs are comparable.
+import fs from 'node:fs';
+import { Produck } from '../src/produck.mjs';
+import { SERVICES } from '../src/services.mjs';
+import { parseIncidents } from '../src/status.mjs';
+import { incidentQuestion, readAnswer } from '../src/engine.mjs';
+const file = new URL('./incidents.json', import.meta.url), bench = JSON.parse(fs.readFileSync(file, 'utf8')), rounds = Number(process.argv[2] ?? 2);
+if (!bench.incidents) {
+  bench.incidents = {};
+  for (const id of new Set(bench.cases.map((c) => c.service))) bench.incidents[id] = parseIncidents(await (await fetch(`${SERVICES.find((s) => s.id === id).status}/api/v2/incidents/unresolved.json`)).text())?.[0];
+  fs.writeFileSync(file, JSON.stringify(bench, null, 2));
+}
+const produck = new Produck(), jobs = bench.cases.flatMap((c) => Array.from({ length: rounds }, () => c)), got = {}; let next = 0;
+await Promise.all(Array.from({ length: 3 }, async () => { // three at a time, so the router is not flooded
+  while (next < jobs.length) {
+    const c = jobs[next++], svc = { ...SERVICES.find((s) => s.id === c.service), facts: c.facts };
+    let g; try { g = await readAnswer(produck, 'exa:post:/answer', incidentQuestion(svc, bench.incidents[c.service])); } catch (e) { g = { affects: 'failed', why: e.message }; }
+    (got[c.id] ??= []).push(g);
+  }
+}));
+let right = 0, wrong = 0, careful = 0, failed = 0;
+for (const c of bench.cases) {
+  for (const g of got[c.id]) { if (g.affects === 'failed') failed++; else if (g.affects === c.expect) right++; else if (g.affects === 'unclear') careful++; else wrong++; }
+  const miss = got[c.id].find((g) => g.affects !== c.expect);
+  console.log(`${c.id.padEnd(24)} expect ${c.expect.padEnd(8)} got ${got[c.id].map((g) => g.affects).join(', ')}${miss ? `\n      ${miss.why}` : ''}`);
+}
+console.log(`\nRight ${right}, too careful ${careful}, confidently wrong ${wrong}, call failed ${failed} (of ${jobs.length}).`);
+// Keep the answers, good and bad, so anyone can check the count.
+const at = new Date().toISOString();
+fs.mkdirSync(new URL('./results/', import.meta.url), { recursive: true });
+fs.writeFileSync(new URL(`./results/${at.slice(0, 16).replace(':', '')}.json`, import.meta.url), `${JSON.stringify({ at, reader: 'exa:post:/answer', rounds, right, tooCareful: careful, confidentlyWrong: wrong, callFailed: failed, of: jobs.length, answers: bench.cases.map((c) => ({ id: c.id, service: c.service, expect: c.expect, got: got[c.id] })) }, null, 2)}\n`);
