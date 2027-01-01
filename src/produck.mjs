@@ -76,16 +76,21 @@ export class Produck {
   async #search(job, words) {
     const q = JSON.stringify(words);
     const all = await this.run('search', `async () => {
-      const found = (await produck.search(${q}, { limit: 5 })).providers ?? [];
+      // The search sometimes drops a reply, so each question gets a second try.
+      const ask = (o) => produck.search(${q}, o).catch(() => produck.search(${q}, o));
+      const found = (await ask({ limit: 5 })).providers ?? [];
       const all = await Promise.all(found.map(async (p) => {
-        const r = await produck.search(${q}, { provider: p.id, limit: 4 }).catch(() => ({}));
+        const r = await ask({ provider: p.id, limit: 4 }).catch(() => ({}));
         return (r.candidates ?? []).map((c) => ({ provider: p.id, route: c.routeId, access: c.auth_status }));
       }));
       return all.flat();
     }`);
-    this.#routes.set(job, { at: Date.now(), all });
-    return all;
+    if (all?.length) this.#routes.set(job, { at: Date.now(), all });
+    return all ?? [];
   }
+
+  /** Forget what was offered for a job, so the next question is a new search. */
+  forget(job) { this.#routes.delete(job); }
 
   /** The routes this key can use right now, without connecting anything. Best first. */
   async discover(job, words) {

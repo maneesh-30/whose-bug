@@ -175,3 +175,17 @@ test('running out of credits is said plainly', async () => {
   const r = await check({ produck: broke, repo: 'a/b', known: { count: 1, services: [{ ...svc('mail9'), groups: ['email'] }] }, probe: async () => null, question: 'Emails fail' });
   assert.equal(r.verdict, 'unsure'); assert.match(r.checked[0].why, /credits have run out/);
 });
+
+test('when Produck\'s search leaves everything out, it is asked again and the usual services still work', async () => {
+  let asked = 0; const base = fake({ 'status.mail8': feed(open1) }, 'SAME EVERYONE. Sending fails.');
+  const shy = { ...base, forget() {}, discover: async () => { asked++; return { routes: [], saved: false }; } };
+  const r = await check({ produck: shy, repo: 'a/b', known: { count: 1, services: [{ ...svc('mail8'), groups: ['email'] }] }, probe: async () => null, question: 'Emails fail' });
+  assert.equal(r.verdict, 'them');
+});
+
+test('a missing Produck key is named as the reason', async () => {
+  const none = { discover: async () => { throw Object.assign(new Error('PRODUCK_API_KEY is not set'), { status: 401 }); }, run: async () => { throw new Error('x'); } }, real = globalThis.fetch;
+  globalThis.fetch = async () => new Response(feed(open1).v);
+  const r = await check({ produck: none, repo: 'a/b', known: { count: 1, services: [{ ...svc('mail7'), groups: ['email'] }] }, probe: async () => null, question: 'Emails fail' }).finally(() => { globalThis.fetch = real; });
+  assert.equal(r.verdict, 'unsure'); assert.match(r.next, /no working Produck key is set/);
+});

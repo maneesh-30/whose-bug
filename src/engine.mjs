@@ -7,6 +7,7 @@ import { Produck } from './produck.mjs';
 import { findSwap, jobsOf } from './swap.mjs';
 import { reach } from './reach.mjs';
 
+const USUAL = { ask: 'exa:post:/answer', read: ['firecrawl:post:/scrape', 'exa:post:/contents'] }, READS = /^(firecrawl:post:.*\/scrape|exa:post:.*\/contents)$/;
 const MAX_CHECKED = 10, MAX_HEALTH = 14;
 /** Runs a job for every item, a few at a time, so Produck is not flooded. */
 async function few(items, job, size = 5) {
@@ -73,16 +74,22 @@ export async function readAnswer(produck, route, query) {
   }
 }
 
-async function readIncident(produck, route, svc, inc, say) {
+/** The rules that have the last word over the AI's reading. */
+export function settle(r, svc, inc) {
+  // "No" needs proof of how the app uses the service. Without any, we do not know.
+  if (r.affects === 'no' && !svc.facts.length) r.affects = 'unclear';
+  if (r.affects === 'unclear' && r.same && svc.facts.length && forEveryone(inc)) { r.affects = 'yes'; r.why = `${svc.name} says this affects everyone: "${inc.title}".`; }
+  return r;
+}
+
+async function readIncident(produck, route, svc, inc, say, problem) {
   const t0 = Date.now();
   if (elsewhere(svc, inc)) { say({ kind: 'read', text: `${svc.name}: the problem in ${inc.place} is not in a region this app uses`, service: svc.id }); return { affects: 'no', why: `The problem is in ${inc.place}, and your app uses ${list(svc.regions)}.` }; }
   if (inc.region && !svc.regions?.length) return { affects: 'unclear', why: `The problem is only in ${svc.name}'s ${inc.place} region, and your code doesn't say which region you use. If you don't use ${inc.place}, this isn't the cause.` };
-  if (!route) return { affects: 'unclear', why: 'We could not read this incident.' };
+  if (!route) return { affects: 'unclear', why: `We could not compare this incident with your code, because ${problem ?? 'Produck offered no service for that just now'}.` };
   try {
     const r = await readAnswer(produck, route, incidentQuestion(svc, inc));
-    // "No" needs proof of how the app uses the service. Without any, we do not know.
-    if (r.affects === 'no' && !svc.facts.length) r.affects = 'unclear';
-    if (r.affects === 'unclear' && r.same && svc.facts.length && forEveryone(inc)) { r.affects = 'yes'; r.why = `${svc.name} says this affects everyone: "${inc.title}".`; }
+    settle(r, svc, inc);
     say({ kind: 'read', text: `${svc.name}: does "${inc.title}" affect this app? ${{ yes: 'Yes', no: 'No', unclear: 'Not sure' }[r.affects]}`, route, ms: Date.now() - t0, service: svc.id });
     return r;
   } catch (e) {
@@ -154,7 +161,7 @@ export async function check({ produck, repo, files, known, probe = reach, questi
   const picked = auto || q.wantsSwap ? [...all].sort((a, b) => order[a.used] - order[b.used]).slice(0, MAX_HEALTH) : (q.guessed ? all.filter((s) => s.used === 'code') : q.services).slice(0, MAX_CHECKED);
   say({ kind: 'pick', text: q.wantsSwap && !auto ? `Looking for another service to use instead of ${q.named[0]?.name ?? 'one of yours'}` : auto ? `Checking ${picked.length} services without waiting for a question` : q.guessed ? 'The question names no clear part, so all services used in code are checked' : `Could be involved: ${list(picked.map((s) => s.name))}` });
 
-  const reader = () => find(produck, 'read').catch((e) => { say({ kind: 'fail', text: `Produck could not offer a page reader (${e.message})` }); return { routes: [] }; });
+  const reader = () => find(produck, 'read').catch((e) => { say({ kind: 'fail', text: `Produck could not offer a page reader (${e.message})` }); return { routes: [], down: true }; });
   if (q.wantsSwap && !auto) {
     if (!q.named.length) return { ...base, verdict: 'info', title: 'Which service?', say: `Tell me which service to replace. This app uses ${list(all.map((s) => s.name))}.`, next: `Ask, for example, "What can I use instead of ${all[0].name}?"`, checked: [] };
     const swap = await findSwap({ produck, svc: q.named[0], readers: (await reader()).routes, say });
@@ -162,6 +169,7 @@ export async function check({ produck, repo, files, known, probe = reach, questi
   }
   find(produck, 'ask').catch(() => {}); // asked early, so it is ready if an incident turns up
   const found = await reader();
+  if (!found.down && !found.routes.some((r) => READS.test(r))) { found.routes = [...USUAL.read, ...found.routes]; say({ kind: 'retry', text: "Produck's search left out its page readers, so the usual ones are used" }); }
   say({ kind: 'discover', text: `Produck offered ${found.routes.length} ways to read a web page${found.saved ? ' (saved)' : ''}`, routes: found.routes.slice(0, 5) });
   const rel = await few(picked, async (s) => {
     const [live, answers] = await Promise.all([readStatus(produck, s, found.routes, { block, say }), probe(s.id)]);
@@ -172,11 +180,13 @@ export async function check({ produck, repo, files, known, probe = reach, questi
 
   const open = rel.filter((s) => s.live.incidents.length);
   if (open.length) {
-    const ask = await find(produck, 'ask').catch(() => ({ routes: [] }));
-    const route = ask.routes.find((r) => /^exa:post:.*\/answer$/.test(r));
-    say({ kind: 'discover', text: route ? 'Produck found a service to read the incidents' : 'No service is available to read the incidents', routes: route ? [route] : [] });
+    const answers = (r) => r.routes.find((x) => /^exa:post:.*\/answer$/.test(x)), ask = () => find(produck, 'ask').then(answers, (e) => { problem = e.status === 401 ? 'no working Produck key is set' : e.status === 402 ? 'the Produck credits have run out' : 'Produck did not answer'; say({ kind: 'retry', text: `Produck's search failed (${e.message})` }); });
+    let problem, route = await ask() ?? answers(found); if (!route && !problem) { produck.forget?.('ask'); route = await ask(); }
+    // The search is sometimes patchy. This route has worked before, so it is tried even when the search leaves it out.
+    const known = !route && !problem; if (known) route = USUAL.ask;
+    say({ kind: 'discover', text: known ? "Produck's search left out its question service, so the usual one is used" : route ? 'Produck found a service to read the incidents' : 'No service is available to read the incidents', routes: route ? [route] : [] });
     await few(open, async (s) => {
-      const reads = await Promise.all(s.live.incidents.slice(0, 3).map((i) => readIncident(produck, route, s, i, say)));
+      const reads = await Promise.all(s.live.incidents.slice(0, 3).map((i) => readIncident(produck, route, s, i, say, problem)));
       const rank = { yes: 0, unclear: 1, no: 2 }, n = reads.map((r, i) => [rank[r.affects], i]).sort((a, b) => a[0] - b[0])[0][1];
       s.affects = s.live.incidents.length > 3 && reads[n].affects === 'no' ? 'unclear' : reads[n].affects; s.reading = reads[n]; s.incident = s.live.incidents[n];
     }, 3);
