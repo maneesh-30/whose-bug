@@ -1,5 +1,7 @@
 # Whose Bug?
 
+[![tests](https://github.com/maneesh-30/whose-bug/actions/workflows/test.yml/badge.svg)](https://github.com/maneesh-30/whose-bug/actions/workflows/test.yml)
+
 **Something broke. Is it your app, or a service it depends on?**
 
 Apps today run on other companies: voice, payments, login, databases, AI. When one of them has an outage, people lose hours looking for a bug that isn't there, and coding agents "fix" code that was never broken.
