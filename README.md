@@ -2,7 +2,11 @@
 
 [![tests](https://github.com/maneesh-30/whose-bug/actions/workflows/test.yml/badge.svg)](https://github.com/maneesh-30/whose-bug/actions/workflows/test.yml)
 
+[![Two answers side by side: us, with the line of code to check, and them](.github/hero.jpg)](https://maneesh-30.github.io/whose-bug/)
+
 **Something broke. Is it your app, or a service it depends on?**
+
+**[Open the demo](https://maneesh-30.github.io/whose-bug/)**. It needs no key and no sign-in.
 
 Apps today run on other companies: voice, payments, login, databases, AI. When one of them has an outage, people lose hours looking for a bug that isn't there, and coding agents "fix" code that was never broken.
 
@@ -11,7 +15,7 @@ Whose Bug? reads your repository, works out which outside services it uses and f
 - **On the website:** sign in with GitHub, choose a repository, and say what broke. It answers out loud.
 - **For coding agents:** a tool that Claude Code calls *before* it edits anything. It says STOP, GO or ASK.
 
-**Look without signing in:** start the site (see below) and press **See a recorded example**, or add `?example` to the address. They are real checks of small sample apps, and the page says when they were made.
+**What the [demo page](https://maneesh-30.github.io/whose-bug/) shows:** recorded checks of four small sample apps, with the real steps, answer and voice, and the date they were made. It also lists which of seven big services have an open incident right now. To check your own app, [install the command](#use-it-with-claude-code) or [run the website](#run-the-website).
 
 ## What makes it different
 
@@ -148,7 +152,7 @@ cp .env.example .env      # add your Produck key
 npm start                 # http://localhost:4321
 ```
 
-The first time, press **Sign in with GitHub**. The page helps you create a GitHub app that can only read, and saves its keys in `.env` on your computer. `render.yaml` is there if you want to host it. `npm run site` makes a copy of the recorded examples in `docs/` that needs no server.
+The first time, press **Sign in with GitHub**. The page helps you create a GitHub app that can only read, and saves its keys in `.env` on your computer. `render.yaml` is there if you want to host it. `npm run site` builds the demo page in `docs/`, which needs no server.
 
 To add only the agent tools, without the plugin: `claude mcp add whose-bug --env PRODUCK_API_KEY=your-key -- node /path/to/whose-bug/src/mcp.mjs`.
 
