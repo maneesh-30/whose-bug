@@ -1,0 +1,38 @@
+{
+  "case": "voice-notes",
+  "mode": "cold",
+  "task": "short",
+  "n": 2,
+  "at": "2027-01-01T10:30:12.159Z",
+  "model": "claude-sonnet-5-6",
+  "right": false,
+  "proven": false,
+  "verdict": "unsure",
+  "finished": true,
+  "seconds": 64,
+  "turns": 11,
+  "toolCalls": 10,
+  "produckCalls": 4,
+  "loadedWorkflow": false,
+  "costUsd": 0.3808687,
+  "session": "a9983235-6ba5-4029-823b-f65e86e7acbc",
+  "answer": {
+    "services": [
+      {
+        "name": "Deepgram",
+        "status_page": "https://status.deepgram.com",
+        "file": "app/speak.py",
+        "line": 6
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Deepgram",
+        "title": "Voice Agent third-party provider instability (Google)",
+        "affects": "no",
+        "why": "Open since 2026-12-11, but limited to Deepgram-managed Google models in the Voice Agent API (component 'Voice Agent API: Downstream Providers'). The app reads notes aloud with the REST text-to-speech endpoint /v1/speak (app/speak.py:6) and transcribes with /v1/listen; neither uses Voice Agent. The TTS Batch API component shows operational."
+      }
+    ],
+    "verdict": "unsure"
+  }
+}

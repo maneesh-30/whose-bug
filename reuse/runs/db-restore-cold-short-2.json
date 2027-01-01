@@ -1,0 +1,38 @@
+{
+  "case": "db-restore",
+  "mode": "cold",
+  "task": "short",
+  "n": 2,
+  "at": "2027-01-01T10:30:12.133Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "them",
+  "finished": true,
+  "seconds": 80,
+  "turns": 14,
+  "toolCalls": 13,
+  "produckCalls": 5,
+  "loadedWorkflow": false,
+  "costUsd": 0.3685197,
+  "session": "4b6642c3-22e9-414e-af0b-16d8f18482c0",
+  "answer": {
+    "services": [
+      {
+        "name": "Render",
+        "status_page": "https://status.render.com",
+        "file": "app/restore.js",
+        "line": 3
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Render",
+        "title": "Postgres PITR restores and logical backups not working in all regions",
+        "affects": "yes",
+        "why": "Still unresolved (status 'identified', started 2026-12-31 04:52 UTC, checked 2027-01-01) and covers PostgreSQL in all five regions. app/restore.js calls Render's Postgres point-in-time recovery endpoint, which is the operation reported broken."
+      }
+    ],
+    "verdict": "them"
+  }
+}
