@@ -1,0 +1,44 @@
+{
+  "case": "photo-alerts",
+  "mode": "cold",
+  "task": "short",
+  "n": 1,
+  "at": "2027-01-01T11:54:04.137Z",
+  "model": "claude-sonnet-5-6",
+  "right": false,
+  "proven": false,
+  "verdict": "them",
+  "finished": true,
+  "seconds": 67,
+  "turns": 10,
+  "toolCalls": 9,
+  "produckCalls": 4,
+  "loadedWorkflow": false,
+  "costUsd": 0.37558099999999994,
+  "session": "dfd9a856-979a-40ec-8e3c-a5bc33d2e59f",
+  "answer": {
+    "services": [
+      {
+        "name": "Twilio",
+        "status_page": "https://status.twilio.com",
+        "file": "app/alerts.js",
+        "line": 6
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Twilio",
+        "title": "MMS Delivery Receipt Delays from Twilio to T-Mobile United States",
+        "affects": "yes",
+        "why": "Open (identified), started 2026-12-31 21:58 PT. The app sends MMS (mediaUrl, app/alerts.js:10) from a US number and relies on delivery reports (statusCallback, line 11). Twilio says messages may arrive while receipts are delayed, which matches alerts staying on 'sent'. It covers T-Mobile recipients only; the recipients' carriers are not known, so it does not explain stuck alerts on other carriers."
+      },
+      {
+        "service": "Twilio",
+        "title": "SMS Delivery Failures from a Subset of Twilio Alphanumeric Sender IDs to Multiple Networks in United Arab Emirates",
+        "affects": "no",
+        "why": "Open, but it is SMS from alphanumeric sender IDs to UAE networks. The app sends MMS from a US number to US customers."
+      }
+    ],
+    "verdict": "them"
+  }
+}

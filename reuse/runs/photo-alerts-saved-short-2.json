@@ -1,0 +1,44 @@
+{
+  "case": "photo-alerts",
+  "mode": "saved",
+  "task": "short",
+  "n": 2,
+  "at": "2027-01-01T11:59:47.957Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "unsure",
+  "finished": true,
+  "seconds": 63,
+  "turns": 15,
+  "toolCalls": 14,
+  "produckCalls": 3,
+  "loadedWorkflow": true,
+  "costUsd": 0.4281218,
+  "session": "49985932-ee27-43d2-b422-7a32a3409ae7",
+  "answer": {
+    "services": [
+      {
+        "name": "Twilio",
+        "status_page": "https://status.twilio.com",
+        "file": "app/alerts.js",
+        "line": 3
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Twilio",
+        "title": "MMS Delivery Receipt Delays from Twilio to T-Mobile United States",
+        "affects": "unclear",
+        "why": "The app sends MMS (mediaUrl, app/alerts.js:10) from TWILIO_US_NUMBER and asks for delivery status (line 11), which matches the affected MMS delivery receipts. The incident is limited to T-Mobile US subscribers, and the recipient `to` is runtime input, so the code does not show the carrier."
+      },
+      {
+        "service": "Twilio",
+        "title": "SMS Delivery Failures from a Subset of Twilio Alphanumeric Sender IDs to Multiple Networks in United Arab Emirates",
+        "affects": "no",
+        "why": "This covers SMS from alphanumeric sender IDs to UAE networks. The app sends MMS (mediaUrl) from TWILIO_US_NUMBER, and the reported problem is with US customers."
+      }
+    ],
+    "verdict": "unsure"
+  }
+}

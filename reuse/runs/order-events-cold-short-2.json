@@ -1,0 +1,38 @@
+{
+  "case": "order-events",
+  "mode": "cold",
+  "task": "short",
+  "n": 2,
+  "at": "2027-01-01T11:58:06.182Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "us",
+  "finished": true,
+  "seconds": 52,
+  "turns": 10,
+  "toolCalls": 9,
+  "produckCalls": 4,
+  "loadedWorkflow": false,
+  "costUsd": 0.3091338,
+  "session": "24a1b258-93a6-4dcf-b5e3-15241bd8def8",
+  "answer": {
+    "services": [
+      {
+        "name": "Confluent Cloud",
+        "status_page": "https://status.confluent.cloud",
+        "file": "app/orders.js",
+        "line": 5
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Confluent Cloud",
+        "title": "New Confluent Cloud account sign-ups temporarily unavailable",
+        "affects": "no",
+        "why": "The incident covers new account sign-ups only and states that existing organizations, clusters and workloads are unaffected. The app produces to an existing cluster that has been running since March (app/orders.js:5). The page's 'major' / 'Partial System Outage' label comes from this incident."
+      }
+    ],
+    "verdict": "us"
+  }
+}

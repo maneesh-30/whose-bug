@@ -1,0 +1,38 @@
+{
+  "case": "order-events",
+  "mode": "saved",
+  "task": "short",
+  "n": 2,
+  "at": "2027-01-01T11:58:06.204Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "us",
+  "finished": true,
+  "seconds": 52,
+  "turns": 13,
+  "toolCalls": 12,
+  "produckCalls": 3,
+  "loadedWorkflow": true,
+  "costUsd": 0.43725049999999993,
+  "session": "3590bad9-e881-43d5-b867-505d95f77d65",
+  "answer": {
+    "services": [
+      {
+        "name": "Confluent Cloud",
+        "status_page": "https://status.confluent.cloud",
+        "file": "app/orders.js",
+        "line": 5
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Confluent Cloud",
+        "title": "New Confluent Cloud account sign-ups temporarily unavailable",
+        "affects": "no",
+        "why": "The incident covers new account sign-ups and says existing organizations, clusters and workloads are unaffected. app/orders.js only produces to the 'orders' topic on an existing cluster (line 5 says it has run since March); it does no sign-up."
+      }
+    ],
+    "verdict": "us"
+  }
+}

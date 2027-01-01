@@ -1,0 +1,44 @@
+{
+  "case": "phone-helper",
+  "mode": "saved",
+  "task": "short",
+  "n": 2,
+  "at": "2027-01-01T11:58:06.295Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": false,
+  "verdict": "them",
+  "finished": true,
+  "seconds": 94,
+  "turns": 15,
+  "toolCalls": 14,
+  "produckCalls": 5,
+  "loadedWorkflow": true,
+  "costUsd": 0.5608432,
+  "session": "7126975f-ea04-4af0-b89f-d465b25c86ff",
+  "answer": {
+    "services": [
+      {
+        "name": "Deepgram",
+        "status_page": "https://status.deepgram.com",
+        "file": "app/helper.py",
+        "line": 16
+      },
+      {
+        "name": "Google",
+        "status_page": "https://aistudio.google.com/status",
+        "file": "app/helper.py",
+        "line": 9
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Deepgram",
+        "title": "Voice Agent third-party provider instability (Google)",
+        "affects": "yes",
+        "why": "The incident covers the default Deepgram-managed Google models in Voice Agent. app/helper.py:16 connects to the Voice Agent API, and line 9 sets think provider google with model gemini-2.5-flash and no version or custom endpoint, so it uses that default. The gemini-enterprise-agent models, which are unaffected, are not selected."
+      }
+    ],
+    "verdict": "them"
+  }
+}

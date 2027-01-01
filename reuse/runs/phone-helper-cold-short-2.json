@@ -1,0 +1,44 @@
+{
+  "case": "phone-helper",
+  "mode": "cold",
+  "task": "short",
+  "n": 2,
+  "at": "2027-01-01T11:58:06.231Z",
+  "model": "claude-sonnet-5-6",
+  "right": false,
+  "proven": false,
+  "verdict": "us",
+  "finished": true,
+  "seconds": 101,
+  "turns": 13,
+  "toolCalls": 12,
+  "produckCalls": 6,
+  "loadedWorkflow": false,
+  "costUsd": 0.4123984,
+  "session": "cdc01258-1735-43ae-b9cf-527fcac390d7",
+  "answer": {
+    "services": [
+      {
+        "name": "Deepgram (Voice Agent API)",
+        "status_page": "https://status.deepgram.com/",
+        "file": "app/helper.py",
+        "line": 16
+      },
+      {
+        "name": "Google Gemini (Deepgram-managed think model)",
+        "status_page": "https://aistudio.google.com/status",
+        "file": "app/helper.py",
+        "line": 9
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Deepgram",
+        "title": "Voice Agent third-party provider instability (Google)",
+        "affects": "unclear",
+        "why": "Still unresolved (status 'investigating', no update since 2026-12-11). It covers default Deepgram-managed Google models in Voice Agent, and app/helper.py line 9 sets type google with no version or endpoint, so the setup is in scope. It is not the only problem: line 9 asks for gemini-2.5-flash, which Deepgram's 2026-12-08 changelog lists as removed and which is absent from its live model list. Waiting for the incident to close would not bring that model back. No logs or error messages were available to show which of the two produces the silence."
+      }
+    ],
+    "verdict": "us"
+  }
+}

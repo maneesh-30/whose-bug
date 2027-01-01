@@ -1,0 +1,229 @@
+{
+  "at": "2027-01-01T12:01:49.816Z",
+  "set": "unseen",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 16,
+  "tooCareful": 1,
+  "confidentlyWrong": 1,
+  "callFailed": 0,
+  "of": 18,
+  "answers": [
+    {
+      "id": "stripe-cards",
+      "service": "stripe",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": false,
+          "why": "The disruption affected the Swish payment method, and your app takes card payments, which may be part of the same Stripe payment bundle."
+        }
+      ]
+    },
+    {
+      "id": "stripe-swish",
+      "service": "stripe",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The reported service disruption for Swish payments is now resolved, and your application uses this specific payment method."
+        }
+      ]
+    },
+    {
+      "id": "stripe-checkout",
+      "service": "stripe",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": false,
+          "why": "Your app uses Stripe Checkout, which offers PromptPay as a payment method, but the service disruption is now resolved."
+        }
+      ]
+    },
+    {
+      "id": "clerk-password",
+      "service": "clerk",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The problem is limited to X/Twitter OAuth, while your app only uses email and password authentication."
+        }
+      ]
+    },
+    {
+      "id": "openai-api",
+      "service": "openai",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issues affected the ChatGPT consumer interface and project management features, while your application uses the separate chat completions API."
+        }
+      ]
+    },
+    {
+      "id": "pinecone-query",
+      "service": "pinecone",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your app uses vector searches, but the reported outage affected index management operations."
+        }
+      ]
+    },
+    {
+      "id": "pinecone-list",
+      "service": "pinecone",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "The broken index operations match the functionality your app currently uses, and this incident was resolved on December 17, 2026."
+        }
+      ]
+    },
+    {
+      "id": "groq-api",
+      "service": "groq",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issues occurred in October 2026 and were resolved, and they did not affect the inference API endpoints used by your application."
+        }
+      ]
+    },
+    {
+      "id": "livekit-rooms",
+      "service": "livekit",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue is specific to the web-based management dashboard, which does not affect your app's ability to join audio rooms."
+        }
+      ]
+    },
+    {
+      "id": "notion-pages",
+      "service": "notion",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your app uses the Notion API to access pages, which remains operational while the unrelated PDF import feature in the Data & Integrations component is currently disabled."
+        }
+      ]
+    },
+    {
+      "id": "notion-pdf",
+      "service": "notion",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Notion has disabled this feature for all users while they mitigate an incident."
+        }
+      ]
+    },
+    {
+      "id": "vercel-blob",
+      "service": "vercel",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "Your app uses Vercel Blob, which experienced localized connectivity and performance issues in the Washington region."
+        }
+      ]
+    },
+    {
+      "id": "github-pulls",
+      "service": "github",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your application uses the pull requests API, while the current issue affects GitHub Actions runner start times."
+        }
+      ]
+    },
+    {
+      "id": "shopify-shoppay",
+      "service": "shopify",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Shop Pay is currently operational, so your app's payment processing is not impacted by any active outages."
+        }
+      ]
+    },
+    {
+      "id": "sendgrid-mail",
+      "service": "sendgrid",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The problem is limited to MMS delivery receipts, while your app uses the SendGrid email sending API."
+        }
+      ]
+    },
+    {
+      "id": "supabase-rest",
+      "service": "supabase",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The incident only caused data loss in your logs, while your application's actual API requests were not affected."
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs-tts",
+      "service": "elevenlabs",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The issues involving ElevenCreative, Image and Video, Flows, and MCP were resolved on December 22, 2026, and your app utilizes the unrelated text-to-speech API."
+        }
+      ]
+    },
+    {
+      "id": "hubspot-search",
+      "service": "hubspot",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The CRM Search feature experienced a resolved outage, and since your location is not provided, it is unclear if your European-hosted app was affected."
+        }
+      ]
+    }
+  ]
+}

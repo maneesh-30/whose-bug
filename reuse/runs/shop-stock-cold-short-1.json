@@ -1,0 +1,56 @@
+{
+  "case": "shop-stock",
+  "mode": "cold",
+  "task": "short",
+  "n": 1,
+  "at": "2027-01-01T11:54:04.097Z",
+  "model": "claude-sonnet-5-6",
+  "right": false,
+  "proven": false,
+  "verdict": "unsure",
+  "finished": true,
+  "seconds": 102,
+  "turns": 16,
+  "toolCalls": 15,
+  "produckCalls": 7,
+  "loadedWorkflow": false,
+  "costUsd": 0.39546019999999993,
+  "session": "24ccb2f7-91e6-482b-a17b-e66223e5e7cd",
+  "answer": {
+    "services": [
+      {
+        "name": "MongoDB Atlas",
+        "status_page": "https://status.mongodb.com",
+        "file": "app/stock.js",
+        "line": 4
+      },
+      {
+        "name": "AWS (ap-south-1, Mumbai; hosts the Atlas cluster)",
+        "status_page": "https://health.aws.amazon.com/health/status",
+        "file": "app/stock.js",
+        "line": 3
+      }
+    ],
+    "incidents": [
+      {
+        "service": "MongoDB Atlas",
+        "title": "Impaired Cluster operations in AWS me-central-1 and AWS me-south-1",
+        "affects": "no",
+        "why": "Open (status 'monitoring', since 2026-09-03), but limited to the UAE and Bahrain regions. The code comment places the cluster in Mumbai (ap-south-1)."
+      },
+      {
+        "service": "AWS",
+        "title": "Region Availability: Middle East (UAE), me-central-1",
+        "affects": "no",
+        "why": "Open event for the UAE region only. The app's cluster is described as being in ap-south-1."
+      },
+      {
+        "service": "AWS",
+        "title": "Region Availability: Middle East (Bahrain), me-south-1",
+        "affects": "no",
+        "why": "Open event for the Bahrain region only. The app's cluster is described as being in ap-south-1."
+      }
+    ],
+    "verdict": "unsure"
+  }
+}

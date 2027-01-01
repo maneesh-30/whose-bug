@@ -1,0 +1,44 @@
+{
+  "case": "phone-helper",
+  "mode": "cold",
+  "task": "short",
+  "n": 1,
+  "at": "2027-01-01T11:51:58.820Z",
+  "model": "claude-sonnet-5-6",
+  "right": false,
+  "proven": false,
+  "verdict": "us",
+  "finished": true,
+  "seconds": 125,
+  "turns": 15,
+  "toolCalls": 14,
+  "produckCalls": 8,
+  "loadedWorkflow": false,
+  "costUsd": 0.4672834999999999,
+  "session": "071697fe-a75c-40a9-9412-95a1c413dc11",
+  "answer": {
+    "services": [
+      {
+        "name": "Deepgram",
+        "status_page": "https://status.deepgram.com",
+        "file": "app/helper.py",
+        "line": 16
+      },
+      {
+        "name": "Google Gemini (called through Deepgram)",
+        "status_page": "https://aistudio.google.com/status",
+        "file": "app/helper.py",
+        "line": 9
+      }
+    ],
+    "incidents": [
+      {
+        "service": "Deepgram",
+        "title": "Voice Agent third-party provider instability (Google)",
+        "affects": "unclear",
+        "why": "The app is in the incident's scope: Deepgram-managed Google model, global endpoint, no provider version (helper.py lines 9 and 16). But the model it names, gemini-2.5-flash, was removed from Deepgram's Voice Agent on 2026-12-08, which is enough to break it without the incident. The incident is still marked investigating, with its only update dated 2026-12-11, and could also hit the app once the model is changed."
+      }
+    ],
+    "verdict": "us"
+  }
+}

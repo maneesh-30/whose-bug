@@ -1,0 +1,38 @@
+{
+  "case": "shop-stock",
+  "mode": "saved",
+  "task": "short",
+  "n": 1,
+  "at": "2027-01-01T11:54:04.125Z",
+  "model": "claude-sonnet-5-6",
+  "right": true,
+  "proven": true,
+  "verdict": "us",
+  "finished": true,
+  "seconds": 77,
+  "turns": 15,
+  "toolCalls": 14,
+  "produckCalls": 5,
+  "loadedWorkflow": true,
+  "costUsd": 0.5665061,
+  "session": "5a5bdb8e-eb43-475b-80c0-27c5d06604a2",
+  "answer": {
+    "services": [
+      {
+        "name": "MongoDB Atlas",
+        "status_page": "https://status.mongodb.com",
+        "file": "app/stock.js",
+        "line": 4
+      }
+    ],
+    "incidents": [
+      {
+        "service": "MongoDB Atlas",
+        "title": "Impaired Cluster operations in AWS me-central-1 and AWS me-south-1",
+        "affects": "no",
+        "why": "The incident is limited to AWS me-central-1 (UAE) and me-south-1 (Bahrain). The comment at app/stock.js:3 places the cluster used by findOne on shop.stock in Mumbai (AWS ap-south-1). This relies on that comment: the real address comes from MONGODB_URI, which the code does not show."
+      }
+    ],
+    "verdict": "us"
+  }
+}

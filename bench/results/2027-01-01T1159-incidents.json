@@ -1,0 +1,121 @@
+{
+  "at": "2027-01-01T11:59:53.074Z",
+  "set": "incidents",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 8,
+  "tooCareful": 1,
+  "confidentlyWrong": 0,
+  "callFailed": 0,
+  "of": 9,
+  "answers": [
+    {
+      "id": "deepgram-plain-speech",
+      "service": "deepgram",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The Voice Agent API is a separate product from the standalone Speech-to-Text and Text-to-Speech endpoints your app currently uses."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-voice-agent",
+      "service": "deepgram",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "Your app uses the default Deepgram managed Google models in the Voice Agent, which are currently experiencing failures, though you may be able to resolve this by updating your configuration to use gemini-enterprise-agent-v1."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported SMS delivery issue in the United Arab Emirates may affect your application, as it uses the Twilio Messaging API."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The service disruption involved Zoom Phone and Zoom Contact Center, while your application uses Zoom Meeting endpoints and the Zoom Meeting SDK."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-r2",
+      "service": "cloudflare",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue involves Cloudflare WARP, while your application uses Cloudflare R2 storage."
+        }
+      ]
+    },
+    {
+      "id": "mongodb-atlas",
+      "service": "mongodb",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The reported issues involve MongoDB Cloud operations, which encompass the cluster connectivity your app relies on, though the impact is restricted to specific AWS regions that may or may not include your deployment."
+        }
+      ]
+    },
+    {
+      "id": "render-web",
+      "service": "render",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The broken features are database services, while your app uses web services."
+        }
+      ]
+    },
+    {
+      "id": "render-postgres-restore",
+      "service": "render",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Your application uses the Render PostgreSQL point-in-time recovery API, and since the reported issue affects all regions, all users of this feature are impacted."
+        }
+      ]
+    },
+    {
+      "id": "confluent-events",
+      "service": "confluent",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported issue only affects new account sign-ups, while your existing organization and cluster operations remain unaffected."
+        }
+      ]
+    }
+  ]
+}

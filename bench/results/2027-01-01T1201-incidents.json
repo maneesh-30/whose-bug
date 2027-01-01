@@ -1,0 +1,121 @@
+{
+  "at": "2027-01-01T12:01:36.870Z",
+  "set": "incidents",
+  "reader": "exa:post:/answer",
+  "rounds": 1,
+  "right": 8,
+  "tooCareful": 1,
+  "confidentlyWrong": 0,
+  "callFailed": 0,
+  "of": 9,
+  "answers": [
+    {
+      "id": "deepgram-plain-speech",
+      "service": "deepgram",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "Your app uses text-to-speech and STT models, not the Voice Agent product affected by this provider instability."
+        }
+      ]
+    },
+    {
+      "id": "deepgram-voice-agent",
+      "service": "deepgram",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Your app currently uses the default Google models, which are experiencing failures, so you should update your configuration to use the gemini-enterprise-agent-v1 version to restore service."
+        }
+      ]
+    },
+    {
+      "id": "twilio-sms",
+      "service": "twilio",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "Your app sends text messages via Twilio, and the current SMS delivery issue is localized to the United Arab Emirates."
+        }
+      ]
+    },
+    {
+      "id": "zoom-meetings",
+      "service": "zoom",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The reported service issue is resolved and specifically impacted inbound phone calls, while your app uses the Zoom Meeting API and Meeting SDK."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-r2",
+      "service": "cloudflare",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "The issue affects WARP dedicated egress IPs, and it is unclear if your app uses that specific configuration."
+        }
+      ]
+    },
+    {
+      "id": "mongodb-atlas",
+      "service": "mongodb",
+      "expect": "unclear",
+      "got": [
+        {
+          "affects": "unclear",
+          "same": true,
+          "why": "Your app uses MongoDB Atlas, which is experiencing impaired cluster operations in the specific AWS regions listed."
+        }
+      ]
+    },
+    {
+      "id": "render-web",
+      "service": "render",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The problem is with database backup and recovery features, which your app does not use."
+        }
+      ]
+    },
+    {
+      "id": "render-postgres-restore",
+      "service": "render",
+      "expect": "yes",
+      "got": [
+        {
+          "affects": "yes",
+          "same": true,
+          "why": "Your app relies on the API to perform database restores, which are currently experiencing a service outage."
+        }
+      ]
+    },
+    {
+      "id": "confluent-events",
+      "service": "confluent",
+      "expect": "no",
+      "got": [
+        {
+          "affects": "no",
+          "same": false,
+          "why": "The issue is limited to new account registrations, and your app utilizes an existing account and its existing clusters."
+        }
+      ]
+    }
+  ]
+}
